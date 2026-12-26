@@ -1,0 +1,42 @@
+# Full-stack local Docker setup (PostgreSQL 16 + FastAPI Backend)
+# Run DB only:      docker compose up -d db
+# Run DB + Backend: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hireproof-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hireproof
+      POSTGRES_PASSWORD: hireproof_dev_password
+      POSTGRES_DB: hireproof_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - hireproof_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hireproof -d hireproof_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hireproof-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://hireproof:hireproof_dev_password@db:5432/hireproof_ai
+    ports:
+      - "8000:8000"
+    volumes:
+      - hireproof_storage:/app/storage
+
+volumes:
+  hireproof_pgdata:
+  hireproof_storage:

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ content.full_name or "Resume" }}</title>
+  <style>
+    @page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      font-size: 9.8pt;
+      line-height: 1.42;
+      margin: 0;
+      padding: 0;
+    }
+    .header { border-left: 3px solid #4f46e5; padding-left: 10pt; margin-bottom: 12pt; }
+    h1 { font-size: 21pt; margin: 0; color: #0f172a; }
+    .headline { font-size: 10.5pt; color: #4f46e5; font-weight: bold; margin: 2pt 0 3pt 0; }
+    .contact { font-size: 8.8pt; color: #475569; margin: 0; }
+    h2 {
+      font-size: 10.5pt;
+      color: #4f46e5;
+      text-transform: uppercase;
+      letter-spacing: 0.8pt;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2pt;
+      margin: 12pt 0 5pt 0;
+    }
+    .entry { margin-bottom: 7pt; }
+    .entry-head { font-weight: bold; font-size: 10pt; color: #0f172a; }
+    .entry-sub { color: #64748b; font-size: 8.8pt; margin-bottom: 2pt; }
+    ul { margin: 2pt 0 0 16pt; padding: 0; }
+    li { margin-bottom: 1.5pt; }
+    p { margin: 2pt 0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>{{ content.full_name }}</h1>
+    {% if content.headline %}<p class="headline">{{ content.headline }}</p>{% endif %}
+    <p class="contact">
+      {% set parts = [] %}
+      {% if content.email %}{% set _ = parts.append(content.email) %}{% endif %}
+      {% if content.phone %}{% set _ = parts.append(content.phone) %}{% endif %}
+      {% if content.location %}{% set _ = parts.append(content.location) %}{% endif %}
+      {% if content.linkedin_url %}{% set _ = parts.append(content.linkedin_url) %}{% endif %}
+      {% if content.github_url %}{% set _ = parts.append(content.github_url) %}{% endif %}
+      {% if content.portfolio_url %}{% set _ = parts.append(content.portfolio_url) %}{% endif %}
+      {{ parts | join(" • ") }}
+    </p>
+  </div>
+
+  {% if content.summary %}
+    <h2>Profile</h2>
+    <p>{{ content.summary }}</p>
+  {% endif %}
+
+  {% if content.skills %}
+    <h2>Skills</h2>
+    <p>{{ content.skills | join(" • ") }}</p>
+  {% endif %}
+
+  {% if content.experiences %}
+    <h2>Experience</h2>
+    {% for exp in content.experiences %}
+      <div class="entry">
+        <div class="entry-head">{{ exp.role_title }} | {{ exp.company }}</div>
+        <div class="entry-sub">
+          {{ exp.experience_type | replace("_", " ") | title }}
+          {% if exp.start_date %} • {{ exp.start_date }} – {{ exp.end_date or "Present" }}{% endif %}
+          {% if exp.location %} • {{ exp.location }}{% endif %}
+        </div>
+        {% if exp.bullets %}
+          <ul>
+            {% for b in exp.bullets %}<li>{{ b.text if b is mapping else b }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        {% if exp.technologies %}<p><strong>Tech:</strong> {{ exp.technologies | join(", ") }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if content.projects %}
+    <h2>Selected Projects</h2>
+    {% for proj in content.projects %}
+      <div class="entry">
+        <div class="entry-head">{{ proj.title }}{% if proj.role %} | {{ proj.role }}{% endif %}</div>
+        {% if proj.description %}<p>{{ proj.description }}</p>{% endif %}
+        {% if proj.bullets %}
+          <ul>
+            {% for b in proj.bullets %}<li>{{ b.text if b is mapping else b }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        {% if proj.tech_stack %}<p><strong>Stack:</strong> {{ proj.tech_stack | join(", ") }}</p>{% endif %}
+        {% if proj.repo_url %}<p><strong>Repo:</strong> {{ proj.repo_url }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if content.educations %}
+    <h2>Education</h2>
+    {% for edu in content.educations %}
+      <div class="entry">
+        <div class="entry-head">{{ edu.degree }}{% if edu.field_of_study %}, {{ edu.field_of_study }}{% endif %}</div>
+        <div class="entry-sub">
+          {{ edu.institution }}
+          {% if edu.start_date %} • {{ edu.start_date }} – {{ edu.end_date or "Present" }}{% endif %}
+          {% if edu.grade_text %} • {{ edu.grade_text }}{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if content.certifications %}
+    <h2>Certifications</h2>
+    <ul>
+      {% for cert in content.certifications %}
+        <li><strong>{{ cert.name }}</strong>{% if cert.issuer %} — {{ cert.issuer }}{% endif %}{% if cert.issued_date %} ({{ cert.issued_date }}){% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if content.achievements %}
+    <h2>Achievements</h2>
+    <ul>
+      {% for item in content.achievements %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+</body>
+</html>
