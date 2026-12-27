@@ -6,16 +6,19 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Home,
   KeyRound,
   Mail,
+  Moon,
+  Sun,
   Target,
   UserCircle,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import { useTheme } from '@/context/ThemeContext'
 import { ApiClientError } from '@/lib/api'
 import { authApi } from '@/lib/authApi'
 import { getDashboardPathForRole } from '@/lib/roleRouting'
-import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import {
   Buddy,
   Button,
@@ -118,6 +121,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     register,
   } = useAuth()
   const navigate = useNavigate()
+  const { theme, toggleTheme } = useTheme()
 
   const [loginMethod, setLoginMethod] = useState<'password' | 'code'>('password')
   const [fullName, setFullName] = useState('')
@@ -301,18 +305,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const passwordOk = password.length >= 8
 
   return (
-    <div className="min-h-[100dvh] bg-canvas text-ink">
-      <header className="gpu-layer flex h-16 items-center justify-between border-b border-line/60 bg-canvas/95 px-4 md:px-6">
-        <Link to="/" className="flex items-center gap-2 text-ink">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm bg-clay-sun text-clay-ink shadow-clay-raised">
-            <Target className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-          </span>
-          <span className="font-display text-[20px] font-bold tracking-tight">OpportuneX</span>
-        </Link>
-        <ThemeToggle />
-      </header>
-
-      <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-8 sm:py-12 lg:grid-cols-12">
+    <div className="min-h-[100dvh] bg-transparent text-ink">
+      {/* Zero top header bar — brand, home, theme toggle & auth switch sit in bottom capsule */}
+      <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 pb-32 pt-8 sm:pt-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Card variant="hero">
             <CardHeader>
@@ -618,6 +613,44 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </div>
         </div>
       </main>
+
+      {/* Bottom floating mini capsule for Auth pages */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2">
+        <nav
+          aria-label="Auth navigation"
+          className="capsule-surface pointer-events-auto flex items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5 dark:border-white/12"
+        >
+          <Link
+            to="/"
+            aria-label="OpportuneX home"
+            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-pill bg-clay-sun text-clay-ink shadow-clay-raised transition-transform hover:-translate-y-0.5 active:scale-95"
+          >
+            <Target className="h-[18px] w-[18px] stroke-[2.5]" aria-hidden="true" />
+          </Link>
+          <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-line/85" />
+          <Link
+            to="/"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-pill px-3 text-[13px] font-extrabold text-ink-muted hover:bg-subtle hover:text-ink"
+          >
+            <Home className="h-4 w-4" aria-hidden="true" />
+            <span>Home</span>
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            className="flex h-[42px] w-[42px] items-center justify-center rounded-pill text-ink-muted hover:bg-subtle hover:text-ink"
+          >
+            {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
+          <Link
+            to={mode === 'login' ? '/register' : '/login'}
+            className="inline-flex min-h-[42px] items-center rounded-pill bg-clay-lavender px-4 text-[13px] font-extrabold text-clay-ink shadow-clay-raised hover:-translate-y-0.5 active:scale-95"
+          >
+            {mode === 'login' ? 'Create account' : 'Sign in'}
+          </Link>
+        </nav>
+      </div>
     </div>
   )
 }

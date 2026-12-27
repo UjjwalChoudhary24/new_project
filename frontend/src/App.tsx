@@ -17,6 +17,45 @@ import { TooltipProvider } from '@/components/ui/Tooltip'
 const LandingPage = lazy(() =>
   import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })),
 )
+const AboutPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.AboutPage })),
+)
+const FeaturesPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.FeaturesPage })),
+)
+const ForCandidatesPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.ForCandidatesPage })),
+)
+const ForRecruitersPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.ForRecruitersPage })),
+)
+const HowItWorksPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.HowItWorksPage })),
+)
+const EvidencePassportPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.EvidencePassportPage })),
+)
+const MatchAIPublicPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.MatchAIPublicPage })),
+)
+const CareerRoadmapPublicPage = lazy(() =>
+  import('@/pages/public/PlatformPages').then((m) => ({ default: m.CareerRoadmapPublicPage })),
+)
+const TeamPage = lazy(() =>
+  import('@/pages/public/CompanyPages').then((m) => ({ default: m.TeamPage })),
+)
+const PricingPage = lazy(() =>
+  import('@/pages/public/CompanyPages').then((m) => ({ default: m.PricingPage })),
+)
+const FaqPage = lazy(() =>
+  import('@/pages/public/CompanyPages').then((m) => ({ default: m.FaqPage })),
+)
+const ContactPage = lazy(() =>
+  import('@/pages/public/CompanyPages').then((m) => ({ default: m.ContactPage })),
+)
+const LegalPage = lazy(() =>
+  import('@/pages/public/CompanyPages').then((m) => ({ default: m.LegalPage })),
+)
 const AuthPage = lazy(() => import('@/pages/AuthPage').then((m) => ({ default: m.AuthPage })))
 const AdminPage = lazy(() => import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })))
 const ConnectModerationAdminPage = lazy(() =>
@@ -105,6 +144,22 @@ export function App() {
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<LandingPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/features" element={<FeaturesPage />} />
+                <Route path="/candidates" element={<ForCandidatesPage />} />
+                <Route path="/recruiters" element={<ForRecruitersPage />} />
+                <Route path="/how-it-works" element={<HowItWorksPage />} />
+                <Route path="/evidence-passport" element={<EvidencePassportPage />} />
+                <Route path="/matchai" element={<MatchAIPublicPage />} />
+                <Route path="/career-roadmap" element={<CareerRoadmapPublicPage />} />
+                <Route path="/team" element={<TeamPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+                <Route path="/terms" element={<LegalPage doc="terms" />} />
+                <Route path="/cookies" element={<LegalPage doc="cookies" />} />
+                <Route path="/safety" element={<LegalPage doc="safety" />} />
                 <Route path="/login" element={<AuthPage mode="login" />} />
                 <Route path="/register" element={<AuthPage mode="register" />} />
 
