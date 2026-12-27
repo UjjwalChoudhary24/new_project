@@ -1,33 +1,34 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { Buddy } from './Buddy'
 
 export interface EmptyStateProps {
   title: string
   description?: string
   action?: ReactNode
+  /** Set true on admin pages, rejection insights, errors, or delete screens */
+  hideBuddy?: boolean
   className?: string
 }
 
-/**
- * Calm empty state: one small clay object, one clear sentence, one action.
- */
-export function EmptyState({ title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  hideBuddy = false,
+  className,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-clay-md border border-dashed border-line bg-surface/60 px-6 py-10 text-center',
+        'flex flex-col items-center justify-center gap-3 rounded-clay-md border border-dashed border-edge bg-surface/65 px-6 py-10 text-center',
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-raw shadow-clay-raised"
-      >
-        <span className="h-5 w-5 rounded-full border-2 border-dashed border-raw-ink/40" />
-      </div>
+      {!hideBuddy && <Buddy face="hello" size="sm" />}
       <div className="max-w-sm space-y-1">
-        <p className="text-base font-semibold text-ink">{title}</p>
-        {description && <p className="text-[13px] text-ink-muted">{description}</p>}
+        <p className="text-[17px] font-bold text-ink">{title}</p>
+        {description && <p className="text-[15px] text-ink-muted">{description}</p>}
       </div>
       {action && <div className="pt-1">{action}</div>}
     </div>

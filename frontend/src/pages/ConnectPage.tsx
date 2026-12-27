@@ -298,7 +298,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
     <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold tracking-tight text-ink">HireProof Connect</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-ink">OpportuneX Connect</h1>
           <Badge tone="brand">Professional Network</Badge>
         </div>
         <p className="text-sm text-ink-muted">

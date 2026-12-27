@@ -3,97 +3,106 @@
 @tailwind utilities;
 
 :root {
-  /* Porcelain & Cobalt clay palette (Light — WCAG AA verified) */
-  --bg-canvas: #eceefb;
+  /* Fonts */
+  --font-head: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Nunito Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Light — Soft Sky clay palette (WCAG AA verified) */
+  --bg-canvas: #dcefff;
   --bg-surface: #ffffff;
-  --bg-subtle: #e3e6f6;
-  --border-line: #cfd3eb;
+  --bg-subtle: #edf5ff;
+  --border-line: #c9d9ee;
+  --edge: #7a6b94;
+  --hill: #bfead6;
 
-  --text-primary: #1e1b4b;
-  --text-secondary: #52507a;
-  --text-tertiary: #595682;
+  --text-primary: #35244a;
+  --text-secondary: #5e4f75;
+  --text-tertiary: #5e4f75;
 
-  --accent: #4438d0;
-  --accent-hover: #372cb8;
-  --accent-soft: #e4e2fb;
+  --link: #5a3bc0;
+  --accent: #5a3bc0;
+  --accent-hover: #492ea8;
+  --accent-soft: #e9e2ff;
   --accent-foreground: #ffffff;
 
-  --status-ok: #1f7a4d;
-  --status-ok-soft: #e0f2e9;
+  --status-ok: #146143;
+  --status-ok-soft: #daf3e8;
   --status-ok-foreground: #ffffff;
-  --status-pending: #f5b83d;
-  --status-pending-ink: #1e1b4b;
-  --status-warn: #8a5a00;
-  --status-warn-soft: #fff3d1;
-  --status-err: #b4303f;
-  --status-err-soft: #fce8ea;
+  --status-pending: #ffd66b;
+  --status-pending-ink: #35244a;
+  --status-warn: #7b4e00;
+  --status-warn-soft: #fff2c7;
+  --status-err: #a8243f;
+  --status-err-soft: #ffe3e9;
   --status-err-foreground: #ffffff;
 
-  --clay-raw: #d9d7e3;
-  --clay-raw-ink: #1e1b4b;
+  /* Fixed clay fills — text on these is ALWAYS #35244A in both themes */
+  --clay-mint: #8fe0bd;
+  --clay-sun: #ffd66b;
+  --clay-pink: #ff9fb2;
+  --clay-lavender: #c9b6ff;
+  --clay-raw: #e4deec;
+  --clay-ink: #35244a;
 
-  /* Clay geometry & depth tokens */
-  --r-sm: 12px;
-  --r-md: 20px;
-  --r-lg: 32px;
+  /* Shape & Depth */
+  --r-sm: 16px;
+  --r-md: 28px;
+  --r-lg: 44px;
+  --r-pill: 999px;
 
   --clay-raised:
-    8px 10px 24px rgb(68 56 208 / 0.16),
-    inset -4px -4px 10px rgb(68 56 208 / 0.1),
-    inset 4px 4px 10px rgb(255 255 255 / 0.9);
-  --clay-soft:
-    0 4px 14px rgb(68 56 208 / 0.08),
-    inset 0 2px 6px rgb(255 255 255 / 0.75);
+    0 8px 18px rgb(53 36 74 / 0.15),
+    inset -4px -5px 9px rgb(53 36 74 / 0.12),
+    inset 4px 5px 9px rgb(255 255 255 / 0.55);
+  --clay-soft: 0 14px 30px rgb(53 36 74 / 0.13);
   --clay-pressed:
-    inset 4px 4px 10px rgb(68 56 208 / 0.2),
-    inset -3px -3px 8px rgb(255 255 255 / 0.8);
+    inset 4px 5px 9px rgb(53 36 74 / 0.18),
+    inset -3px -3px 8px rgb(255 255 255 / 0.6);
 }
 
 .dark {
-  /* Deep Indigo Night clay palette (Dark — WCAG AA verified) */
-  --bg-canvas: #17152e;
-  --bg-surface: #221f42;
-  --bg-subtle: #2e2a55;
-  --border-line: #393468;
+  /* Dark — Plum Night clay palette (WCAG AA verified) */
+  --bg-canvas: #221a38;
+  --bg-surface: #3a2f57;
+  --bg-subtle: #463a68;
+  --border-line: #56497a;
+  --edge: #9d8fc0;
+  --hill: #2c4a4a;
 
-  --text-primary: #f1f0ff;
-  --text-secondary: #b9b6dd;
-  --text-tertiary: #9f9bc8;
+  --text-primary: #f6efff;
+  --text-secondary: #cdc1e4;
+  --text-tertiary: #cdc1e4;
 
-  --accent: #a79fff;
-  --accent-hover: #bdb6ff;
-  --accent-soft: rgb(167 159 255 / 0.16);
-  --accent-foreground: #1e1b4b;
+  --link: #cbbbff;
+  --accent: #cbbbff;
+  --accent-hover: #ddd2ff;
+  --accent-soft: rgb(201 182 255 / 0.2);
+  --accent-foreground: #35244a;
 
-  --status-ok: #5dd39e;
-  --status-ok-soft: rgb(93 211 158 / 0.16);
-  --status-ok-foreground: #1e1b4b;
-  --status-pending: #f5b83d;
-  --status-pending-ink: #1e1b4b;
-  --status-warn: #f5b83d;
-  --status-warn-soft: rgb(245 184 61 / 0.16);
-  --status-err: #ff8c98;
-  --status-err-soft: rgb(255 140 152 / 0.16);
-  --status-err-foreground: #1e1b4b;
-
-  --clay-raw: #4a4766;
-  --clay-raw-ink: #f1f0ff;
+  --status-ok: #8fe0bd;
+  --status-ok-soft: rgb(143 224 189 / 0.18);
+  --status-ok-foreground: #35244a;
+  --status-pending: #ffd66b;
+  --status-pending-ink: #35244a;
+  --status-warn: #ffd66b;
+  --status-warn-soft: rgb(255 214 107 / 0.18);
+  --status-err: #ffb3c1;
+  --status-err-soft: rgb(255 179 193 / 0.18);
+  --status-err-foreground: #35244a;
 
   --clay-raised:
-    8px 10px 24px rgb(0 0 0 / 0.45),
-    inset -4px -4px 10px rgb(0 0 0 / 0.3),
-    inset 3px 3px 8px rgb(255 255 255 / 0.07);
-  --clay-soft:
-    0 6px 18px rgb(0 0 0 / 0.28),
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
+    0 8px 18px rgb(0 0 0 / 0.38),
+    inset -4px -5px 9px rgb(0 0 0 / 0.22),
+    inset 3px 4px 8px rgb(255 255 255 / 0.12);
+  --clay-soft: 0 14px 30px rgb(0 0 0 / 0.32);
   --clay-pressed:
-    inset 4px 4px 10px rgb(0 0 0 / 0.45),
-    inset -3px -3px 8px rgb(255 255 255 / 0.05);
+    inset 4px 5px 9px rgb(0 0 0 / 0.4),
+    inset -3px -3px 8px rgb(255 255 255 / 0.07);
 }
 
 @layer base {
   html {
-    font-family: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-body);
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
@@ -102,15 +111,21 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     min-height: 100dvh;
+    font-size: 16px;
+    line-height: 1.5;
     overflow-x: clip;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   * {
     border-color: var(--border-line);
   }
 
-  /* Prevent iOS Safari zoom on form focus while keeping desktop compact. */
+  :focus-visible {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 3px;
+  }
+
   @media (max-width: 639px) {
     input:not([type='checkbox']):not([type='radio']),
     select,
@@ -131,6 +146,11 @@
   }
 }
 
+.font-display {
+  font-family: var(--font-head);
+  font-variation-settings: 'SOFT' 100;
+}
+
 .clay-raised {
   box-shadow: var(--clay-raised);
 }
@@ -141,6 +161,20 @@
 
 .clay-pressed {
   box-shadow: var(--clay-pressed);
+}
+
+@keyframes buddy-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-buddy-bob {
+  animation: buddy-bob 3s ease-in-out infinite;
 }
 
 .tabular-nums {

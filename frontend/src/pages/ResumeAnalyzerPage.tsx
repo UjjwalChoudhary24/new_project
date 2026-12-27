@@ -81,7 +81,7 @@ export function ResumeAnalyzerPage() {
             </div>
             <h1 className="text-base font-semibold text-ink">Sign in to analyze your resume</h1>
             <p className="text-sm text-ink-muted">
-              Get an honest HireProof Compatibility Estimate with sub-score breakdowns and priority fixes.
+              Get an honest OpportuneX Compatibility Estimate with sub-score breakdowns and priority fixes.
             </p>
           </div>
           <Link to="/login">
@@ -142,7 +142,7 @@ export function ResumeAnalyzerPage() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-ink">AI Resume Analyzer</h1>
         <p className="text-sm text-ink-muted">
-          Compare a parsed resume against a job description to get a transparent HireProof
+          Compare a parsed resume against a job description to get a transparent OpportuneX
           Compatibility Estimate — never claiming to be a company&apos;s internal ATS score.
         </p>
       </div>

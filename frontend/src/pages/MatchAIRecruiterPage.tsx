@@ -214,7 +214,7 @@ export function MatchAIRecruiterPage() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold tracking-tight text-ink">
-            HireProof MatchAI — Recruiter Intelligence
+            OpportuneX MatchAI — Recruiter Intelligence
           </h1>
           <Badge tone="ok">Consent-First Matching</Badge>
         </div>

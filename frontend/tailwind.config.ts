@@ -5,17 +5,27 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Figtree', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        display: ['"Bagel Fat One"', 'Figtree', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)'],
+        display: ['var(--font-head)'],
       },
       colors: {
         canvas: 'var(--bg-canvas)',
         surface: 'var(--bg-surface)',
         subtle: 'var(--bg-subtle)',
         line: 'var(--border-line)',
+        edge: 'var(--edge)',
+        hill: 'var(--hill)',
+        clay: {
+          ink: 'var(--clay-ink)',
+          mint: 'var(--clay-mint)',
+          sun: 'var(--clay-sun)',
+          pink: 'var(--clay-pink)',
+          lavender: 'var(--clay-lavender)',
+          raw: 'var(--clay-raw)',
+        },
         raw: {
           DEFAULT: 'var(--clay-raw)',
-          ink: 'var(--clay-raw-ink)',
+          ink: 'var(--clay-ink)',
         },
         ink: {
           DEFAULT: 'var(--text-primary)',
@@ -23,7 +33,7 @@ export default {
           faint: 'var(--text-tertiary)',
         },
         brand: {
-          DEFAULT: 'var(--accent)',
+          DEFAULT: 'var(--link)',
           hover: 'var(--accent-hover)',
           soft: 'var(--accent-soft)',
           foreground: 'var(--accent-foreground)',
@@ -45,6 +55,7 @@ export default {
         'clay-sm': 'var(--r-sm)',
         'clay-md': 'var(--r-md)',
         'clay-lg': 'var(--r-lg)',
+        pill: 'var(--r-pill)',
       },
       boxShadow: {
         subtle: 'var(--clay-soft)',

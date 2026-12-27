@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  FileText,
   KeyRound,
   Mail,
   Target,
@@ -18,15 +17,16 @@ import { authApi } from '@/lib/authApi'
 import { getDashboardPathForRole } from '@/lib/roleRouting'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import {
+  Buddy,
   Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  Hills,
   Input,
-  SkillPiece,
-  Stepper,
+  StepStone,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -74,7 +74,7 @@ function SixDigitCodeInput({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor="email-code-0" className="text-[13px] font-semibold text-ink">
+      <label htmlFor="email-code-0" className="text-[13px] font-bold text-ink">
         6-digit email code
       </label>
       <div className="grid grid-cols-6 gap-2" role="group" aria-label="6-digit email code">
@@ -99,7 +99,7 @@ function SixDigitCodeInput({
                 refs.current[i - 1]?.focus()
               }
             }}
-            className="h-12 w-full rounded-clay-sm border border-line bg-canvas/70 text-center font-display text-xl text-ink shadow-clay-pressed focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-55"
+            className="h-12 w-full rounded-clay-sm border border-edge bg-surface text-center font-display text-xl text-ink shadow-clay-pressed disabled:opacity-55"
           />
         ))}
       </div>
@@ -180,8 +180,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       ) {
         setEmailServiceUnavailable(true)
         setError(
-          err.message ||
-            'Email code sign-in is unavailable until the email service is configured.',
+          err.message || 'Email code sign-in is unavailable until the email service is configured.',
         )
         return
       }
@@ -276,7 +275,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           otp_code: code.trim(),
         })
         setEmailVerified(true)
-        setInfo('Email verified! Redirecting to your workspace…')
+        setInfo('Email verified! Taking you to your path…')
         window.setTimeout(() => {
           navigate(getDashboardPathForRole(authenticatedUser.account_role), { replace: true })
         }, 450)
@@ -299,44 +298,50 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
   }
 
-  const registerStep = emailVerified ? 2 : codeSent ? 1 : 0
   const passwordOk = password.length >= 8
 
   return (
     <div className="min-h-[100dvh] bg-canvas text-ink">
-      <header className="flex h-16 items-center justify-between border-b border-line/70 bg-surface/90 px-4 backdrop-blur-md md:px-6">
-        <Link to="/" className="flex items-center gap-2.5 text-base font-bold tracking-tight">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-clay-sm bg-brand text-brand-foreground shadow-clay-raised">
-            <Target className="h-4 w-4" aria-hidden="true" />
+      <header className="flex h-16 items-center justify-between border-b border-line/60 bg-canvas/90 px-4 backdrop-blur-md md:px-6">
+        <Link to="/" className="flex items-center gap-2 text-ink">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm bg-clay-sun text-clay-ink shadow-clay-raised">
+            <Target className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
           </span>
-          HireProof AI
+          <span className="font-display text-[20px] font-bold tracking-tight">OpportuneX</span>
         </Link>
         <ThemeToggle />
       </header>
 
-      <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-8 sm:py-14 lg:grid-cols-12">
-        {/* Form column */}
+      <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-8 sm:py-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Card variant="hero">
             <CardHeader>
-              <CardTitle className="font-display text-[28px] leading-tight sm:text-[31px]">
-                {mode === 'login' ? 'Sign in to HireProof AI' : 'Create your account'}
+              <CardTitle className="font-display text-[clamp(28px,4vw,34px)] leading-tight">
+                {mode === 'login' ? 'Sign in to OpportuneX' : 'Create your account'}
               </CardTitle>
-              <CardDescription className="text-sm">
+              <CardDescription>
                 {mode === 'login'
                   ? 'Use your password or a 6-digit email code.'
-                  : 'Verify your email address to activate your workspace.'}
+                  : 'Verify your email address to begin your path.'}
               </CardDescription>
               {mode === 'register' && (
-                <Stepper
-                  className="pt-3"
-                  currentStep={registerStep}
-                  steps={[
-                    { label: 'Details' },
-                    { label: 'Email code' },
-                    { label: 'Done' },
-                  ]}
-                />
+                <div className="flex flex-wrap items-center gap-2 pt-3" aria-label="Registration steps">
+                  <StepStone
+                    compact
+                    label="Details"
+                    state={codeSent || emailVerified ? 'done' : 'now'}
+                  />
+                  <StepStone
+                    compact
+                    label="Email code"
+                    state={emailVerified ? 'done' : codeSent ? 'now' : 'ahead'}
+                  />
+                  <StepStone
+                    compact
+                    label="Done"
+                    state={emailVerified ? 'done' : 'ahead'}
+                  />
+                </div>
               )}
             </CardHeader>
 
@@ -369,7 +374,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 {error && (
                   <div
                     role="alert"
-                    className="space-y-2 rounded-clay-sm border border-status-err/40 bg-status-errSoft px-3.5 py-3 text-[13px] font-medium text-status-err"
+                    className="space-y-2 rounded-clay-sm border border-status-err/50 bg-status-errSoft px-4 py-3 text-[14px] font-bold text-status-err"
                   >
                     <p>{error}</p>
                     {emailServiceUnavailable && mode === 'login' && loginMethod === 'code' && (
@@ -380,16 +385,16 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                           setEmailServiceUnavailable(false)
                           setError(null)
                         }}
-                        className="font-semibold underline"
+                        className="underline"
                       >
                         Use password sign-in instead
                       </button>
                     )}
                     {emailServiceUnavailable && mode === 'register' && (
-                      <p>
+                      <p className="font-medium">
                         Account creation requires verified email ownership and cannot be bypassed.
                         Already have an account?{' '}
-                        <Link to="/login" className="font-semibold underline">
+                        <Link to="/login" className="font-bold underline">
                           Sign in here
                         </Link>
                         .
@@ -401,7 +406,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 {info && (
                   <div
                     role="status"
-                    className="flex items-start gap-2 rounded-clay-sm border border-status-ok/40 bg-status-okSoft px-3.5 py-3 text-[13px] font-medium text-status-ok"
+                    className="flex items-start gap-2 rounded-clay-sm border border-status-ok/40 bg-status-okSoft px-4 py-3 text-[14px] font-bold text-status-ok"
                   >
                     {emailVerified && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />}
                     <span>{info}</span>
@@ -424,25 +429,25 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                     />
 
                     <div className="space-y-1.5">
-                      <span className="text-[13px] font-semibold text-ink">Choose your role</span>
-                      <div className="grid gap-2.5 sm:grid-cols-2">
+                      <span className="text-[13px] font-bold text-ink">Choose your role</span>
+                      <div className="grid gap-3 sm:grid-cols-2">
                         <button
                           type="button"
                           disabled={emailVerified}
                           onClick={() => setAccountRole('candidate')}
                           aria-pressed={accountRole === 'candidate'}
-                          className={`flex min-h-[76px] flex-col items-start gap-1 rounded-clay-sm border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60 ${
+                          className={`flex min-h-[78px] flex-col items-start gap-1 rounded-clay-sm p-4 text-left transition-all disabled:opacity-60 ${
                             accountRole === 'candidate'
-                              ? 'border-brand bg-brand-soft shadow-clay-raised'
-                              : 'border-line bg-canvas/60 hover:border-brand/40'
+                              ? 'bg-clay-lavender text-clay-ink shadow-clay-raised'
+                              : 'border border-edge bg-surface text-ink hover:bg-subtle'
                           }`}
                         >
-                          <span className="flex items-center gap-2 text-sm font-bold text-ink">
-                            <UserCircle className="h-4 w-4 text-brand" aria-hidden="true" />
+                          <span className="flex items-center gap-2 text-[15px] font-extrabold">
+                            <UserCircle className="h-4 w-4" aria-hidden="true" />
                             Candidate
                           </span>
-                          <span className="text-[13px] text-ink-muted">
-                            Prove skills, tailor resumes, and track applications.
+                          <span className="text-[13px] opacity-85">
+                            Prove skills, tailor resumes, track jobs.
                           </span>
                         </button>
                         <button
@@ -450,18 +455,18 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                           disabled={emailVerified}
                           onClick={() => setAccountRole('recruiter')}
                           aria-pressed={accountRole === 'recruiter'}
-                          className={`flex min-h-[76px] flex-col items-start gap-1 rounded-clay-sm border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60 ${
+                          className={`flex min-h-[78px] flex-col items-start gap-1 rounded-clay-sm p-4 text-left transition-all disabled:opacity-60 ${
                             accountRole === 'recruiter'
-                              ? 'border-brand bg-brand-soft shadow-clay-raised'
-                              : 'border-line bg-canvas/60 hover:border-brand/40'
+                              ? 'bg-clay-lavender text-clay-ink shadow-clay-raised'
+                              : 'border border-edge bg-surface text-ink hover:bg-subtle'
                           }`}
                         >
-                          <span className="flex items-center gap-2 text-sm font-bold text-ink">
-                            <Briefcase className="h-4 w-4 text-status-ok" aria-hidden="true" />
+                          <span className="flex items-center gap-2 text-[15px] font-extrabold">
+                            <Briefcase className="h-4 w-4" aria-hidden="true" />
                             Recruiter
                           </span>
-                          <span className="text-[13px] text-ink-muted">
-                            Post roles and review shared skill evidence.
+                          <span className="text-[13px] opacity-85">
+                            Post roles and review shared evidence.
                           </span>
                         </button>
                       </div>
@@ -471,11 +476,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="email" className="text-[13px] font-semibold text-ink">
+                    <label htmlFor="email" className="text-[13px] font-bold text-ink">
                       Email address
                     </label>
                     {mode === 'register' && emailVerified && (
-                      <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-status-ok">
+                      <span className="inline-flex items-center gap-1 text-[13px] font-bold text-status-ok">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Verified
                       </span>
                     )}
@@ -483,7 +488,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                       <button
                         type="button"
                         onClick={handleChangeEmail}
-                        className="text-[13px] font-semibold text-brand hover:underline"
+                        className="text-[13px] font-bold text-brand hover:underline"
                       >
                         Change email
                       </button>
@@ -524,21 +529,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         className="absolute right-1.5 top-[31px] flex h-10 w-10 items-center justify-center rounded-clay-sm text-ink-muted hover:bg-subtle hover:text-ink"
                       >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-4 w-4" aria-hidden="true" />
-                        )}
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                     {mode === 'register' && password.length > 0 && (
-                      <p
-                        className={`text-[13px] font-medium ${
-                          passwordOk ? 'text-status-ok' : 'text-ink-muted'
-                        }`}
-                      >
+                      <p className={`text-[13px] font-bold ${passwordOk ? 'text-status-ok' : 'text-ink-muted'}`}>
                         {passwordOk
-                          ? 'Password length looks good (8+ characters).'
+                          ? 'Length looks good (8+ characters).'
                           : `${8 - password.length} more character${8 - password.length === 1 ? '' : 's'} needed.`}
                       </p>
                     )}
@@ -560,23 +557,15 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                               ? handleRequestRegisterCode()
                               : handleRequestLoginCode())
                           }
-                          className="font-semibold text-brand hover:underline disabled:opacity-50"
+                          className="font-bold text-brand hover:underline disabled:opacity-50"
                         >
-                          {resendCooldown > 0
-                            ? `Resend in ${resendCooldown}s`
-                            : 'Resend email code'}
+                          {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend email code'}
                         </button>
                       </div>
                     </div>
                   )}
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  loading={submitting}
-                  disabled={emailVerified}
-                  className="w-full"
-                >
+                <Button type="submit" size="lg" loading={submitting} disabled={emailVerified} className="w-full">
                   {mode === 'register'
                     ? emailVerified
                       ? 'Email verified'
@@ -592,18 +581,18 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 </Button>
               </form>
 
-              <p className="mt-5 text-center text-[13px] text-ink-muted">
+              <p className="mt-5 text-center text-[14px] text-ink-muted">
                 {mode === 'login' ? (
                   <>
-                    New to HireProof AI?{' '}
-                    <Link to="/register" className="font-semibold text-brand hover:underline">
+                    New to OpportuneX?{' '}
+                    <Link to="/register" className="font-bold text-brand hover:underline">
                       Create free account
                     </Link>
                   </>
                 ) : (
                   <>
                     Already have an account?{' '}
-                    <Link to="/login" className="font-semibold text-brand hover:underline">
+                    <Link to="/login" className="font-bold text-brand hover:underline">
                       Sign in
                     </Link>
                   </>
@@ -613,30 +602,19 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </Card>
         </div>
 
-        {/* Visual clay resume column (hidden on mobile) */}
+        {/* Desktop hill scene with friendly buddy (hidden on phones) */}
         <div className="hidden lg:col-span-5 lg:block" aria-hidden="true">
-          <div className="rounded-clay-lg border border-line/60 bg-surface p-6 shadow-clay-raised">
-            <div className="flex items-center gap-3 border-b border-line pb-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-clay-sm bg-brand-soft text-brand shadow-clay-soft">
-                <FileText className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-base font-bold text-ink">Evidence-first profile</p>
-                <p className="text-[13px] text-ink-muted">From raw clay to proven skill</p>
-              </div>
-            </div>
-            <div className="mt-5 space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <SkillPiece name="Python" state="verified" />
-                <SkillPiece name="FastAPI" state="verified" />
-                <SkillPiece name="SQL" state="claimed" />
-                <SkillPiece name="Docker" state="missing" />
-              </div>
-              <p className="pt-2 text-sm leading-relaxed text-ink-muted">
-                Your documents stay private. Recruiter access only works through time-bound
-                sharing grants that you control.
+          <div className="overflow-hidden rounded-clay-lg bg-surface shadow-clay-soft">
+            <div className="flex flex-col items-center gap-4 px-8 pt-10 text-center">
+              <Buddy face={emailVerified ? 'happy' : 'hello'} size="lg" />
+              <p className="font-display text-[25px] leading-tight text-ink">
+                One small step today
+              </p>
+              <p className="max-w-[30ch] text-[15px] text-ink-muted">
+                Your files stay private and you decide who sees your proof.
               </p>
             </div>
+            <Hills className="mt-6 h-20" />
           </div>
         </div>
       </main>

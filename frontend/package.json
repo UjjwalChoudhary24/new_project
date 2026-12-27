@@ -12,6 +12,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.1",
+    "@fontsource-variable/nunito": "^6.0.1",
     "@fontsource/bagel-fat-one": "^6.0.0",
     "@fontsource/figtree": "^6.0.0",
     "@radix-ui/react-dialog": "^1.3.8",

@@ -64,6 +64,7 @@ export function RejectionsPage() {
   if (!user || !accessToken) {
     return (
       <EmptyState
+        hideBuddy
         title="Sign in to review rejection emails"
         description="We separate direct quotes from the email from possible AI suggestions."
         action={
@@ -196,7 +197,7 @@ export function RejectionsPage() {
           <CardContent className="space-y-2">
             {isLoading && <Skeleton className="h-20 w-full rounded-clay-sm" />}
             {reports && reports.length === 0 && (
-              <EmptyState title="No emails checked yet" />
+              <EmptyState hideBuddy title="No emails checked yet" />
             )}
             {reports?.map((r) => (
               <div

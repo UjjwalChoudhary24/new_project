@@ -1,17 +1,15 @@
-import { BadgeCheck, CircleDashed, ClayIconPlaceholder } from './skillIcons'
+import { BadgeCheck, CircleDashed } from 'lucide-react'
 import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { ClayIconPlaceholder } from './skillIcons'
 
 export type SkillClayState = 'missing' | 'claimed' | 'verified'
 
 export interface SkillPieceProps {
   name: string
   state: SkillClayState
-  /** Optional subtitle shown inside/next to larger pieces (e.g. "1 repo") */
   meta?: string
-  /** Optional click handler to inspect evidence or take action */
   onClick?: () => void
-  /** Trigger the one-shot flip & glaze verification animation */
   justVerified?: boolean
   size?: 'sm' | 'md' | 'lg'
   className?: string
@@ -24,11 +22,8 @@ const STATE_LABEL: Record<SkillClayState, string> = {
 }
 
 /**
- * Core brand visual:
- * - missing: hollow dashed mould with coral label
- * - claimed: matte grey-lilac raw clay, unpainted
- * - verified: glossy glazed leaf-green fired clay with a check stamp
- * Always pairs colour with an icon + state word (never colour alone).
+ * Only verified skills receive glossy mint glaze (#8FE0BD) and a check stamp.
+ * Claimed skills stay matte grey-lilac (#E4DEEC). Missing skills are hollow dashed moulds.
  */
 export function SkillPiece({
   name,
@@ -43,16 +38,16 @@ export function SkillPiece({
   const content = (
     <>
       <span className="inline-flex shrink-0 items-center" aria-hidden="true">
-        {state === 'verified' && <BadgeCheck className={cn(size === 'sm' ? 'h-4 w-4' : 'h-4.5 w-4.5')} />}
-        {state === 'claimed' && <ClayIconPlaceholder className="h-3.5 w-3.5 opacity-80" />}
+        {state === 'verified' && <BadgeCheck className="h-4 w-4 stroke-[2.5]" />}
+        {state === 'claimed' && <ClayIconPlaceholder className="h-3.5 w-3.5 opacity-75" />}
         {state === 'missing' && <CircleDashed className="h-4 w-4" />}
       </span>
-      <span className="truncate font-semibold">{name}</span>
+      <span className="truncate font-extrabold">{name}</span>
       <span
         className={cn(
-          'shrink-0 rounded-full px-1.5 py-0.5 text-[13px] font-medium leading-none',
-          state === 'verified' && 'bg-black/10 text-status-okForeground dark:bg-black/15',
-          state === 'claimed' && 'bg-surface/70 text-raw-ink',
+          'shrink-0 rounded-pill px-2 py-0.5 text-[13px] font-bold leading-none',
+          state === 'verified' && 'bg-black/10 text-clay-ink',
+          state === 'claimed' && 'bg-white/60 text-clay-ink',
           state === 'missing' && 'bg-status-errSoft text-status-err',
           size === 'sm' && 'sr-only sm:not-sr-only',
         )}
@@ -63,20 +58,18 @@ export function SkillPiece({
   )
 
   const classes = cn(
-    'relative inline-flex max-w-full items-center gap-2 rounded-clay-sm border transition-all duration-200',
-    size === 'sm' && 'min-h-[34px] px-2.5 py-1 text-[13px]',
-    size === 'md' && 'min-h-[40px] px-3.5 py-1.5 text-sm',
-    size === 'lg' && 'min-h-[48px] px-4 py-2 text-base',
-    // Three physical clay states
+    'relative inline-flex max-w-full items-center gap-2 rounded-clay-sm border transition-all duration-150',
+    size === 'sm' && 'min-h-[36px] px-2.5 py-1 text-[13px]',
+    size === 'md' && 'min-h-[42px] px-3.5 py-1.5 text-[14px]',
+    size === 'lg' && 'min-h-[48px] px-4 py-2 text-[15px]',
     state === 'missing' &&
-      'border-dashed border-status-err/75 bg-transparent text-status-err shadow-none',
+      'border-dashed border-edge bg-transparent text-status-err shadow-none',
     state === 'claimed' &&
-      'border-line bg-raw text-raw-ink shadow-clay-soft',
+      'border-transparent bg-clay-raw text-clay-ink shadow-clay-raised',
     state === 'verified' &&
-      'border-transparent bg-status-ok text-status-okForeground shadow-clay-raised',
-    state === 'verified' && 'skill-piece-glazed',
+      'border-transparent bg-clay-mint text-clay-ink shadow-clay-raised',
     interactive &&
-      'cursor-pointer hover:-translate-y-0.5 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+      'cursor-pointer hover:-translate-y-0.5 active:scale-95',
     className,
   )
 
@@ -90,7 +83,7 @@ export function SkillPiece({
       {state === 'verified' && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-2 top-0.5 h-2 rounded-full bg-white/30 blur-[1px]"
+          className="pointer-events-none absolute inset-x-2.5 top-1 h-2 rounded-pill bg-white/45 blur-[1px]"
         />
       )}
       {content}
@@ -103,7 +96,7 @@ export function SkillPiece({
         type="button"
         onClick={onClick}
         aria-label={`${name} (${STATE_LABEL[state]}${meta ? `, ${meta}` : ''})`}
-        className="inline-flex max-w-full rounded-clay-sm text-left focus-visible:outline-none"
+        className="inline-flex max-w-full rounded-clay-sm text-left"
       >
         {inner}
       </button>

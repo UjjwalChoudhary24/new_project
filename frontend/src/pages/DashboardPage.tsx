@@ -1,28 +1,26 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  ExternalLink,
-  Map,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
+import { ChevronRight, ExternalLink, Map, ShieldCheck } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { apiFetch } from '@/lib/api'
 import {
   Badge,
+  Buddy,
   Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  ClayPath,
   EmptyState,
   ScoreRing,
   Skeleton,
   SkillPiece,
+  StepBubble,
+  type PathStep,
+  type StepStoneState,
 } from '@/components/ui'
 
 interface DashboardSummary {
@@ -61,17 +59,6 @@ interface DashboardSummary {
   }>
 }
 
-function getNextStepHref(suggestion: string): string {
-  const s = suggestion.toLowerCase()
-  if (s.includes('github') || s.includes('hugging') || s.includes('proof') || s.includes('verify')) {
-    return '/candidate/skill-proof'
-  }
-  if (s.includes('resume')) return '/candidate/resumes'
-  if (s.includes('document') || s.includes('upload')) return '/candidate/documents'
-  if (s.includes('job') || s.includes('analyz')) return '/candidate/job-guidance'
-  return '/candidate/profile'
-}
-
 const FUNNEL_STAGES = [
   { key: 'applied', label: 'Applied' },
   { key: 'screening', label: 'Review' },
@@ -81,6 +68,7 @@ const FUNNEL_STAGES = [
 
 export function DashboardPage() {
   const { user, accessToken } = useAuth()
+  const [selectedStepId, setSelectedStepId] = useState<string | null>(null)
 
   const { data: summary, isLoading, isError, refetch } = useQuery({
     queryKey: ['dashboard-summary', user?.id],
@@ -99,12 +87,8 @@ export function DashboardPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-36 w-full rounded-clay-lg" />
-        <Skeleton className="h-20 w-full rounded-clay-md" />
-        <Skeleton className="h-32 w-full rounded-clay-md" />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Skeleton className="h-44 w-full rounded-clay-md" />
-          <Skeleton className="h-44 w-full rounded-clay-md" />
-        </div>
+        <Skeleton className="h-64 w-full rounded-clay-md" />
+        <Skeleton className="h-28 w-full rounded-clay-md" />
       </div>
     )
   }
@@ -112,6 +96,7 @@ export function DashboardPage() {
   if (isError || !summary) {
     return (
       <EmptyState
+        hideBuddy
         title="Could not load your dashboard"
         description="Check your connection and try again."
         action={
@@ -123,92 +108,110 @@ export function DashboardPage() {
     )
   }
 
-  const isBrandNew =
-    summary.skills_count === 0 &&
-    summary.documents_count === 0 &&
-    summary.resumes_count === 0 &&
-    summary.applications_count === 0
+  const rawSteps = [
+    {
+      id: 'you',
+      label: 'You',
+      done: summary.skills_count > 0,
+      title: 'Tell us what you can do',
+      description:
+        summary.profile_suggestions[0] ||
+        'Add your skills and one project so we can match you honestly.',
+      actionLabel: 'Open profile',
+      href: '/candidate/profile',
+    },
+    {
+      id: 'resume',
+      label: 'Resume',
+      done: summary.resumes_count > 0 || summary.documents_count > 0,
+      title: 'Build or upload a resume',
+      description: 'Turn your profile into a clean, single-column PDF ready for applications.',
+      actionLabel: 'Open resume builder',
+      href: '/candidate/resumes',
+    },
+    {
+      id: 'skills',
+      label: 'Skills',
+      done: summary.skill_proof_accounts_count > 0,
+      title: 'Back up your skills with proof',
+      description: 'Connect public GitHub or Hugging Face work to fire claimed skills.',
+      actionLabel: 'Open skill proof',
+      href: '/candidate/skill-proof',
+    },
+    {
+      id: 'jobs',
+      label: 'Jobs',
+      done: summary.applications_count > 0 || summary.target_jobs_count > 0,
+      title: 'Find roles that fit you',
+      description: 'Browse open jobs or check a job description against your skill shelf.',
+      actionLabel: 'Explore jobs',
+      href: '/candidate/job-discovery',
+    },
+  ]
 
-  const topSuggestion = summary.profile_suggestions[0]
-  const nextStepLabel =
-    topSuggestion ??
-    (summary.skill_proof_accounts_count === 0
-      ? 'Link a GitHub project to prove your skills'
-      : summary.resumes_count === 0
-        ? 'Create your first tailored resume'
-        : 'Keep exploring matched roles')
-  const nextStepHref = topSuggestion
-    ? getNextStepHref(topSuggestion)
-    : summary.skill_proof_accounts_count === 0
-      ? '/candidate/skill-proof'
-      : summary.resumes_count === 0
-        ? '/candidate/resumes'
-        : '/candidate/job-discovery'
+  const firstOpenIdx = rawSteps.findIndex((s) => !s.done)
+  const pathSteps: PathStep[] = rawSteps.map((s, idx) => {
+    const state: StepStoneState = s.done ? 'done' : idx === firstOpenIdx ? 'now' : 'ahead'
+    return {
+      id: s.id,
+      label: s.label,
+      state,
+      title: s.title,
+      description: s.description,
+      actionLabel: s.actionLabel,
+      href: s.href,
+    }
+  })
+
+  const defaultStepId = firstOpenIdx >= 0 ? pathSteps[firstOpenIdx].id : 'jobs'
+  const activeStep = pathSteps.find((s) => s.id === (selectedStepId ?? defaultStepId)) ?? pathSteps[0]
 
   const statusCounts = summary.application_status_counts ?? {}
   const rejectedCount = statusCounts.rejected ?? 0
   const hasSkills = summary.existing_skills.length > 0 || summary.missing_skills.length > 0
-
-  const checklist = [
-    {
-      done: summary.skills_count > 0,
-      title: 'Add your skills & projects',
-      href: '/candidate/profile',
-    },
-    {
-      done: summary.documents_count > 0,
-      title: 'Upload an existing resume (PDF or DOCX)',
-      href: '/candidate/documents',
-    },
-    {
-      done: summary.skill_proof_accounts_count > 0,
-      title: 'Link GitHub or Hugging Face to prove skills',
-      href: '/candidate/skill-proof',
-    },
-    {
-      done: summary.resumes_count > 0,
-      title: 'Build a job-ready resume draft',
-      href: '/candidate/resumes',
-    },
-  ]
+  const displayName = user?.full_name || 'there'
 
   return (
-    <div className="space-y-6">
-      {/* Top hero: greeting + single completion ScoreRing */}
+    <div className="mx-auto max-w-[980px] space-y-6">
+      {/* Greeting + single ScoreRing */}
       <Card variant="hero">
         <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 space-y-2">
-            <h1 className="font-display text-[31px] leading-tight tracking-tight text-ink sm:text-[39px]">
-              Welcome back, {user?.full_name || 'Candidate'}
-            </h1>
-            <p className="max-w-[60ch] text-base text-ink-muted">
-              Turn claimed skills into verified proof, apply with tailored resumes, and track every
-              response in one place.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {summary.target_roles.map((role) => (
-                <Badge key={role} tone="brand">
-                  {role}
-                </Badge>
-              ))}
-              {summary.latest_compatibility_estimate !== null && (
-                <Badge tone="ok" className="tabular-nums">
-                  Latest match: {summary.latest_compatibility_estimate}%
-                </Badge>
-              )}
+          <div className="flex min-w-0 items-center gap-4">
+            <Buddy face={firstOpenIdx === -1 ? 'happy' : 'hello'} size="sm" className="hidden sm:block" />
+            <div className="min-w-0 space-y-1.5">
+              <h1 className="font-display text-[clamp(30px,5vw,42px)] leading-[1.1] tracking-tight text-ink">
+                Hi {displayName}, one step today
+              </h1>
+              <p className="max-w-[55ch] text-[15px] text-ink-muted">
+                {firstOpenIdx === -1
+                  ? 'Every step on your path is done. Keep exploring roles that fit.'
+                  : 'Pick a stone on your path below to see what to do next.'}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {summary.target_roles.map((role) => (
+                  <Badge key={role} tone="brand">
+                    {role}
+                  </Badge>
+                ))}
+                {summary.latest_compatibility_estimate !== null && (
+                  <Badge tone="ok" className="tabular-nums">
+                    Latest match: {summary.latest_compatibility_estimate}%
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-start sm:justify-end">
+          <div className="flex shrink-0 items-center sm:justify-end">
             <Link
               to="/candidate/profile"
-              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-              aria-label={`Profile completion ${summary.profile_completion}%. Go to profile.`}
+              className="rounded-full"
+              aria-label={`Profile completion ${summary.profile_completion}%. Open profile.`}
             >
               <ScoreRing
                 value={summary.profile_completion}
-                size={124}
-                stroke={15}
+                size={116}
+                stroke={14}
                 tone={summary.profile_completion >= 80 ? 'ok' : 'brand'}
                 label="Profile ready"
               />
@@ -217,59 +220,34 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Single prominent next step */}
-      <Link
-        to={nextStepHref}
-        className="group flex min-h-[60px] items-center justify-between gap-4 rounded-clay-md bg-brand px-5 py-4 text-brand-foreground shadow-clay-raised transition-all hover:bg-brand-hover active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <div className="min-w-0">
-            <p className="text-[13px] font-medium opacity-90">Next best step</p>
-            <p className="truncate text-base font-bold">{nextStepLabel}</p>
-          </div>
-        </div>
-        <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-      </Link>
+      {/* ClayPath + StepBubble */}
+      <section className="space-y-4">
+        <ClayPath
+          steps={pathSteps}
+          selectedId={activeStep.id}
+          onSelect={setSelectedStepId}
+        />
+        <StepBubble
+          title={activeStep.title}
+          description={activeStep.description}
+          actionLabel={activeStep.actionLabel}
+          href={activeStep.href}
+        />
+      </section>
 
-      {/* New user 4-step checklist instead of zeros */}
-      {isBrandNew && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Get started in four quick steps</CardTitle>
-            <CardDescription>Complete these to unlock proof checks and tailored matches.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2.5 sm:grid-cols-2">
-            {checklist.map((step, i) => (
-              <Link
-                key={step.title}
-                to={step.href}
-                className="flex min-h-[52px] items-center gap-3 rounded-clay-sm border border-line bg-canvas/60 px-3.5 py-2.5 transition-colors hover:border-brand/50"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-raw text-[13px] font-bold text-raw-ink">
-                  {step.done ? <CheckCircle2 className="h-4 w-4 text-status-ok" /> : i + 1}
-                </span>
-                <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{step.title}</span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Skill shelf: clay states */}
+      {/* Skill shelf */}
       <Card>
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
           <div>
             <CardTitle>Skill shelf</CardTitle>
             <CardDescription>
-              Fired pieces are backed by evidence. Claimed pieces need proof. Hollow moulds are gaps.
+              Glossy mint means verified by evidence. Raw lilac is claimed. Dashed moulds are gaps.
             </CardDescription>
           </div>
           <Link to="/candidate/skill-proof">
             <Button variant="secondary" size="sm">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Open skill proof
+              Skill proof
             </Button>
           </Link>
         </CardHeader>
@@ -277,10 +255,12 @@ export function DashboardPage() {
           {!hasSkills ? (
             <EmptyState
               title="No skills on your shelf yet"
-              description="Add skills in your profile or analyze a job description to see what you need."
+              description="Add skills in your profile or check a job description."
               action={
                 <Link to="/candidate/profile">
-                  <Button size="sm">Add skills</Button>
+                  <Button variant="secondary" size="sm">
+                    Add skills
+                  </Button>
                 </Link>
               }
             />
@@ -310,7 +290,7 @@ export function DashboardPage() {
           <div>
             <CardTitle>Applications</CardTitle>
             <CardDescription className="tabular-nums">
-              {summary.applications_count} total tracked
+              {summary.applications_count} tracked
               {rejectedCount > 0 ? ` · ${rejectedCount} closed` : ''}
             </CardDescription>
           </div>
@@ -324,14 +304,14 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {FUNNEL_STAGES.map((stage, idx) => (
               <div key={stage.key} className="flex items-center gap-2 sm:gap-3">
-                <div className="flex min-w-[96px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/60 px-3.5 py-2.5">
-                  <span className="text-[13px] font-semibold text-ink-muted">{stage.label}</span>
-                  <span className="tabular-nums text-lg font-bold text-ink">
+                <div className="flex min-w-[100px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/55 px-3.5 py-2.5">
+                  <span className="text-[14px] font-bold text-ink-muted">{stage.label}</span>
+                  <span className="tabular-nums text-[18px] font-extrabold text-ink">
                     {statusCounts[stage.key] ?? 0}
                   </span>
                 </div>
                 {idx < FUNNEL_STAGES.length - 1 && (
-                  <ChevronRight className="hidden h-4 w-4 text-ink-faint sm:block" aria-hidden="true" />
+                  <ChevronRight className="hidden h-4 w-4 text-ink-muted sm:block" aria-hidden="true" />
                 )}
               </div>
             ))}
@@ -345,7 +325,7 @@ export function DashboardPage() {
           <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
             <div>
               <CardTitle>Roadmap progress</CardTitle>
-              <CardDescription>Weekly steps to close your skill gaps.</CardDescription>
+              <CardDescription>Small weekly steps to close skill gaps.</CardDescription>
             </div>
             <Link to="/candidate/roadmap">
               <Button variant="secondary" size="sm">
@@ -358,14 +338,14 @@ export function DashboardPage() {
             {summary.active_roadmap_progress !== null ? (
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-semibold text-ink">Active career roadmap</span>
+                  <span className="text-[15px] font-bold text-ink">Active roadmap</span>
                   <span className="font-display text-[28px] leading-none text-brand tabular-nums">
                     {summary.active_roadmap_progress}%
                   </span>
                 </div>
-                <div className="h-3.5 w-full overflow-hidden rounded-full bg-raw shadow-clay-pressed">
+                <div className="h-4 w-full overflow-hidden rounded-pill bg-clay-raw shadow-clay-pressed">
                   <div
-                    className="h-full rounded-full bg-status-ok transition-all duration-500"
+                    className="h-full rounded-pill bg-clay-mint transition-all duration-500"
                     style={{ width: `${summary.active_roadmap_progress}%` }}
                   />
                 </div>
@@ -373,10 +353,12 @@ export function DashboardPage() {
             ) : (
               <EmptyState
                 title="No active roadmap"
-                description="Generate a weekly plan tailored to your missing skills."
+                description="Create a weekly plan tailored to your missing skills."
                 action={
                   <Link to="/candidate/roadmap">
-                    <Button size="sm">Create roadmap</Button>
+                    <Button variant="secondary" size="sm">
+                      Create roadmap
+                    </Button>
                   </Link>
                 }
               />
@@ -391,19 +373,16 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {summary.recent_activity.length === 0 ? (
-              <EmptyState
-                title="No recent activity yet"
-                description="Actions across your profile, resumes, and applications appear here."
-              />
+              <EmptyState title="Nothing yet — pick your first stone above" />
             ) : (
               summary.recent_activity.map((ev, i) => (
                 <Link
                   key={`${ev.type}-${i}`}
                   to={ev.href}
-                  className="flex min-h-[48px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/60 px-3.5 py-2.5 text-sm transition-colors hover:border-brand/50"
+                  className="flex min-h-[48px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/55 px-3.5 py-2.5 text-[14px] transition-colors hover:bg-subtle"
                 >
-                  <span className="min-w-0 truncate font-semibold text-ink">{ev.title}</span>
-                  <span className="shrink-0 tabular-nums text-[13px] text-ink-faint">
+                  <span className="min-w-0 truncate font-bold text-ink">{ev.title}</span>
+                  <span className="shrink-0 tabular-nums text-[13px] text-ink-muted">
                     {ev.timestamp.slice(0, 10)}
                   </span>
                 </Link>
@@ -418,7 +397,7 @@ export function DashboardPage() {
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
           <div>
             <CardTitle>Recently added jobs</CardTitle>
-            <CardDescription>Open roles synced from authorized job boards.</CardDescription>
+            <CardDescription>Open roles synced from authorized boards.</CardDescription>
           </div>
           <Link to="/candidate/job-discovery">
             <Button variant="secondary" size="sm">
@@ -430,21 +409,16 @@ export function DashboardPage() {
           {summary.recent_jobs.length === 0 ? (
             <EmptyState
               title="No jobs synced yet"
-              description="Open Job Discovery to pull public roles or paste a job URL."
-              action={
-                <Link to="/candidate/job-discovery">
-                  <Button size="sm">Find jobs</Button>
-                </Link>
-              }
+              description="Open Discovery to pull public roles or paste a job URL."
             />
           ) : (
             summary.recent_jobs.map((job) => (
               <div
                 key={job.id}
-                className="flex min-h-[56px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/60 px-4 py-3"
+                className="flex min-h-[56px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/55 px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">{job.title}</p>
+                  <p className="truncate text-[15px] font-bold text-ink">{job.title}</p>
                   <p className="truncate text-[13px] text-ink-muted">
                     {job.company_name}
                     {job.location ? ` · ${job.location}` : ''}
@@ -455,7 +429,7 @@ export function DashboardPage() {
                   href={job.apply_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-clay-sm text-brand hover:bg-brand-soft"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-brand hover:bg-brand-soft"
                   aria-label={`Open ${job.title}`}
                 >
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />

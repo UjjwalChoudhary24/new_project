@@ -30,20 +30,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-clay-sm font-semibold transition-all duration-150',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
-          'active:translate-y-px disabled:pointer-events-none disabled:opacity-55',
-          'touch-manipulation',
+          'inline-flex items-center justify-center gap-2 rounded-pill font-extrabold transition-all duration-150',
+          'hover:-translate-y-0.5 active:scale-95 active:translate-y-0',
+          'disabled:pointer-events-none disabled:opacity-55 touch-manipulation',
           variant === 'primary' &&
-            'bg-brand text-brand-foreground shadow-clay-raised hover:bg-brand-hover active:shadow-clay-pressed',
+            'bg-clay-sun text-clay-ink shadow-clay-raised hover:brightness-[1.03]',
           variant === 'secondary' &&
-            'border border-line bg-surface text-ink shadow-clay-soft hover:bg-subtle active:shadow-clay-pressed',
-          isQuiet && 'text-ink-muted hover:bg-subtle hover:text-ink',
+            'border border-line bg-surface text-ink shadow-clay-raised hover:bg-subtle',
+          isQuiet && 'shadow-none hover:translate-y-0 text-ink-muted hover:bg-subtle hover:text-ink',
           variant === 'danger' &&
-            'bg-status-err text-status-errForeground shadow-clay-raised hover:opacity-90 active:shadow-clay-pressed',
-          size === 'sm' && 'min-h-[38px] px-3 text-[13px] sm:h-9 sm:min-h-0',
-          size === 'md' && 'min-h-[44px] px-4 text-sm sm:h-10 sm:min-h-0',
-          size === 'lg' && 'min-h-[44px] px-5 text-base sm:h-12 sm:min-h-0',
+            'bg-status-err text-status-errForeground shadow-clay-raised hover:opacity-92',
+          size === 'sm' && 'min-h-[44px] px-4 text-[14px] sm:min-h-[40px]',
+          size === 'md' && 'min-h-[48px] px-5 text-[15px]',
+          size === 'lg' && 'min-h-[52px] px-7 text-[16px]',
           className,
         )}
         {...props}

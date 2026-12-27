@@ -46,7 +46,7 @@ export function AdminLayout() {
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-clay-sm bg-status-pending text-status-pendingInk">
             <Shield className="h-4 w-4" />
           </span>
-          {(!collapsed || isMobile) && <span className="truncate">HireProof Admin</span>}
+          {(!collapsed || isMobile) && <span className="truncate">OpportuneX Admin</span>}
         </Link>
         {isMobile ? (
           <button
@@ -173,7 +173,7 @@ export function AdminLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <span className="truncate text-sm font-semibold tracking-tight text-ink md:hidden">
-              HireProof Admin
+              OpportuneX Admin
             </span>
             <Badge tone="warn" className="hidden md:inline-flex">
               Platform Owner Console

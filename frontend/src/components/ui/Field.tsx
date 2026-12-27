@@ -9,7 +9,7 @@ import {
 import { cn } from '@/lib/utils'
 
 const controlBase =
-  'w-full rounded-clay-sm border border-line bg-canvas/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint shadow-clay-pressed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:border-brand disabled:opacity-55 disabled:cursor-not-allowed'
+  'w-full rounded-clay-sm border border-edge bg-surface px-4 py-2.5 text-[15px] text-ink placeholder:text-ink-muted/75 shadow-clay-pressed transition-colors disabled:opacity-55 disabled:cursor-not-allowed'
 
 interface FieldShellProps {
   id: string

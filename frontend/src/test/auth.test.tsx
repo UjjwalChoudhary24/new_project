@@ -36,7 +36,7 @@ describe('AuthPage', () => {
 
   it('renders login form cleanly with password and email code tabs', () => {
     renderAuth('login')
-    expect(screen.getByText(/Sign in to HireProof AI/i)).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to OpportuneX/i)).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Password/i })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Email code/i })).toBeInTheDocument()
     expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument()

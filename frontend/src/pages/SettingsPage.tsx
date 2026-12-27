@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Download, Moon, Sun, Trash2 } from 'lucide-react'
+import { Bell, Download, Monitor, Moon, Sun, Trash2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { apiFetch } from '@/lib/api'
@@ -18,7 +18,7 @@ import {
 
 export function SettingsPage() {
   const { user, accessToken, logout } = useAuth()
-  const { theme, toggleTheme } = useTheme()
+  const { theme, preference, setPreference } = useTheme()
   const navigate = useNavigate()
   const toast = useToast()
   const [confirmText, setConfirmText] = useState('')
@@ -96,48 +96,69 @@ export function SettingsPage() {
         </Card>
       )}
 
-      {/* Appearance with visual theme previews */}
+      {/* Appearance with light, dark, and system previews */}
       <Card>
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
-          <CardDescription>Pick how HireProof AI looks on this device.</CardDescription>
+          <CardDescription>
+            Pick how OpportuneX looks on this device. Active: {theme}.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        <CardContent className="grid gap-3 sm:grid-cols-3">
           <button
             type="button"
-            onClick={() => theme === 'dark' && toggleTheme()}
-            aria-pressed={theme === 'light'}
-            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
-              theme === 'light'
-                ? 'border-brand bg-brand-soft/40 shadow-clay-raised'
-                : 'border-line bg-canvas/50'
+            onClick={() => setPreference('light')}
+            aria-pressed={preference === 'light'}
+            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all ${
+              preference === 'light'
+                ? 'border-ink bg-clay-lavender text-clay-ink shadow-clay-raised'
+                : 'border-line bg-canvas/50 text-ink hover:bg-subtle'
             }`}
           >
-            <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-clay-sm border border-[#cfd3eb] bg-[#eceefb] text-[#4438d0]">
+            <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-clay-sm border border-[#7a6b94] bg-[#dcefff] text-[#35244a]">
               <Sun className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-bold text-ink">Light — Porcelain</p>
-              <p className="text-[13px] text-ink-muted">Bright canvas, cobalt accents.</p>
+              <p className="text-[14px] font-extrabold">Light</p>
+              <p className="text-[13px] opacity-80">Soft sky</p>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => theme === 'light' && toggleTheme()}
-            aria-pressed={theme === 'dark'}
-            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
-              theme === 'dark'
-                ? 'border-brand bg-brand-soft/40 shadow-clay-raised'
-                : 'border-line bg-canvas/50'
+            onClick={() => setPreference('dark')}
+            aria-pressed={preference === 'dark'}
+            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all ${
+              preference === 'dark'
+                ? 'border-ink bg-clay-lavender text-clay-ink shadow-clay-raised'
+                : 'border-line bg-canvas/50 text-ink hover:bg-subtle'
             }`}
           >
-            <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-clay-sm border border-[#393468] bg-[#17152e] text-[#a79fff]">
+            <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-clay-sm border border-[#9d8fc0] bg-[#221a38] text-[#f6efff]">
               <Moon className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-bold text-ink">Dark — Indigo Night</p>
-              <p className="text-[13px] text-ink-muted">Low-glare clay surfaces.</p>
+              <p className="text-[14px] font-extrabold">Dark</p>
+              <p className="text-[13px] opacity-80">Deep plum</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPreference('system')}
+            aria-pressed={preference === 'system'}
+            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all ${
+              preference === 'system'
+                ? 'border-ink bg-clay-lavender text-clay-ink shadow-clay-raised'
+                : 'border-line bg-canvas/50 text-ink hover:bg-subtle'
+            }`}
+          >
+            <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-clay-sm border border-edge bg-surface text-ink">
+              <Monitor className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-[14px] font-extrabold">System</p>
+              <p className="text-[13px] opacity-80">Match device</p>
             </div>
           </button>
         </CardContent>

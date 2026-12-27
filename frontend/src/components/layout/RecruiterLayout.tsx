@@ -45,7 +45,7 @@ export function RecruiterLayout() {
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-clay-sm bg-status-ok text-status-okForeground">
             <Building2 className="h-4 w-4" />
           </span>
-          {(!collapsed || isMobile) && <span className="truncate">HireProof Hiring</span>}
+          {(!collapsed || isMobile) && <span className="truncate">OpportuneX Hiring</span>}
         </Link>
         {isMobile ? (
           <button
@@ -172,7 +172,7 @@ export function RecruiterLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <span className="truncate text-sm font-semibold tracking-tight text-ink md:hidden">
-              HireProof Hiring
+              OpportuneX Hiring
             </span>
             <Badge tone="ok" className="hidden md:inline-flex">
               Recruiter Portal

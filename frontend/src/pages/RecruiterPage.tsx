@@ -381,7 +381,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
     },
     compare: {
       title: 'Evidence-Based Comparison',
-      subtitle: 'HireProof AI never automatically selects or rejects candidates — human evaluation is mandatory.',
+      subtitle: 'OpportuneX never automatically selects or rejects candidates — human evaluation is mandatory.',
     },
     company: {
       title: 'Company Profile',

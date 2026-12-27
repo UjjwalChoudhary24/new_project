@@ -92,7 +92,7 @@ describe('Candidate DashboardPage', () => {
       </QueryClientProvider>,
     )
 
-    expect(await screen.findByText(/Welcome back, Aarav Sharma/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Hi Aarav Sharma, one step today/i)).toBeInTheDocument()
     expect(screen.getByText('Junior Python Engineer')).toBeInTheDocument()
     expect(screen.getByText('Docker')).toBeInTheDocument()
     expect(screen.getByText('Updated resume: Backend SWE')).toBeInTheDocument()

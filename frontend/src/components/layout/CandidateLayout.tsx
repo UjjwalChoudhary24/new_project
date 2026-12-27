@@ -50,11 +50,13 @@ export function CandidateLayout() {
           className="flex items-center gap-2.5 overflow-hidden text-ink"
           onClick={() => isMobile && setMobileOpen(false)}
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-clay-sm bg-brand text-brand-foreground shadow-clay-raised">
-            <BrandIcon className="h-4 w-4" aria-hidden="true" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-clay-sm bg-clay-sun text-clay-ink shadow-clay-raised">
+            <BrandIcon className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
           </span>
           {(!collapsed || isMobile) && (
-            <span className="truncate text-base font-bold tracking-tight">HireProof AI</span>
+            <span className="font-display truncate text-[18px] font-bold tracking-tight">
+              OpportuneX
+            </span>
           )}
         </Link>
         {isMobile ? (
@@ -104,9 +106,9 @@ export function CandidateLayout() {
                   title={collapsed && !isMobile ? item.label : undefined}
                   className={({ isActive }) =>
                     cn(
-                      'group flex min-h-[42px] items-center gap-2.5 rounded-clay-sm px-2.5 py-2 text-[13px] font-semibold transition-all sm:min-h-[38px]',
+                      'group flex min-h-[42px] items-center gap-2.5 rounded-pill px-3 py-2 text-[14px] font-bold transition-all sm:min-h-[38px]',
                       isActive
-                        ? 'bg-brand-soft text-brand shadow-clay-soft'
+                        ? 'bg-clay-lavender text-clay-ink shadow-clay-soft'
                         : 'text-ink-muted hover:bg-subtle hover:text-ink',
                     )
                   }
@@ -206,8 +208,8 @@ export function CandidateLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="truncate text-base font-bold tracking-tight text-ink md:hidden">
-              HireProof AI
+            <span className="font-display truncate text-[18px] font-bold tracking-tight text-ink md:hidden">
+              OpportuneX
             </span>
             <button
               type="button"
