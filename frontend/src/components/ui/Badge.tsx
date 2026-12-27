@@ -9,7 +9,7 @@ export function Badge({ className, tone = 'neutral', ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex max-w-full items-center gap-1 break-words rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-tight',
+        'inline-flex max-w-full items-center gap-1 break-words rounded-full px-2.5 py-0.5 text-[13px] font-medium leading-snug',
         tone === 'neutral' && 'bg-subtle text-ink-muted',
         tone === 'brand' && 'bg-brand-soft text-brand',
         tone === 'ok' && 'bg-status-okSoft text-status-ok',

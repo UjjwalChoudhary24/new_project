@@ -3,54 +3,97 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f8fafc;
+  /* Porcelain & Cobalt clay palette (Light — WCAG AA verified) */
+  --bg-canvas: #eceefb;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --border-line: #e2e8f0;
+  --bg-subtle: #e3e6f6;
+  --border-line: #cfd3eb;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #64748b;
+  --text-primary: #1e1b4b;
+  --text-secondary: #52507a;
+  --text-tertiary: #595682;
 
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eef2ff;
+  --accent: #4438d0;
+  --accent-hover: #372cb8;
+  --accent-soft: #e4e2fb;
   --accent-foreground: #ffffff;
 
-  --status-ok: #059669;
-  --status-ok-soft: #ecfdf5;
-  --status-warn: #d97706;
-  --status-warn-soft: #fffbeb;
-  --status-err: #dc2626;
-  --status-err-soft: #fef2f2;
+  --status-ok: #1f7a4d;
+  --status-ok-soft: #e0f2e9;
+  --status-ok-foreground: #ffffff;
+  --status-pending: #f5b83d;
+  --status-pending-ink: #1e1b4b;
+  --status-warn: #8a5a00;
+  --status-warn-soft: #fff3d1;
+  --status-err: #b4303f;
+  --status-err-soft: #fce8ea;
+  --status-err-foreground: #ffffff;
+
+  --clay-raw: #d9d7e3;
+  --clay-raw-ink: #1e1b4b;
+
+  /* Clay geometry & depth tokens */
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 32px;
+
+  --clay-raised:
+    8px 10px 24px rgb(68 56 208 / 0.16),
+    inset -4px -4px 10px rgb(68 56 208 / 0.1),
+    inset 4px 4px 10px rgb(255 255 255 / 0.9);
+  --clay-soft:
+    0 4px 14px rgb(68 56 208 / 0.08),
+    inset 0 2px 6px rgb(255 255 255 / 0.75);
+  --clay-pressed:
+    inset 4px 4px 10px rgb(68 56 208 / 0.2),
+    inset -3px -3px 8px rgb(255 255 255 / 0.8);
 }
 
 .dark {
-  --bg-canvas: #000000;
-  --bg-surface: #0a0a0a;
-  --bg-subtle: #141414;
-  --border-line: #262626;
+  /* Deep Indigo Night clay palette (Dark — WCAG AA verified) */
+  --bg-canvas: #17152e;
+  --bg-surface: #221f42;
+  --bg-subtle: #2e2a55;
+  --border-line: #393468;
 
-  --text-primary: #fafafa;
-  --text-secondary: #a3a3a3;
-  --text-tertiary: #737373;
+  --text-primary: #f1f0ff;
+  --text-secondary: #b9b6dd;
+  --text-tertiary: #9f9bc8;
 
-  --accent: #6366f1;
-  --accent-hover: #818cf8;
-  --accent-soft: rgba(99, 102, 241, 0.16);
-  --accent-foreground: #ffffff;
+  --accent: #a79fff;
+  --accent-hover: #bdb6ff;
+  --accent-soft: rgb(167 159 255 / 0.16);
+  --accent-foreground: #1e1b4b;
 
-  --status-ok: #34d399;
-  --status-ok-soft: rgba(16, 185, 129, 0.15);
-  --status-warn: #fbbf24;
-  --status-warn-soft: rgba(245, 158, 11, 0.15);
-  --status-err: #f87171;
-  --status-err-soft: rgba(239, 68, 68, 0.15);
+  --status-ok: #5dd39e;
+  --status-ok-soft: rgb(93 211 158 / 0.16);
+  --status-ok-foreground: #1e1b4b;
+  --status-pending: #f5b83d;
+  --status-pending-ink: #1e1b4b;
+  --status-warn: #f5b83d;
+  --status-warn-soft: rgb(245 184 61 / 0.16);
+  --status-err: #ff8c98;
+  --status-err-soft: rgb(255 140 152 / 0.16);
+  --status-err-foreground: #1e1b4b;
+
+  --clay-raw: #4a4766;
+  --clay-raw-ink: #f1f0ff;
+
+  --clay-raised:
+    8px 10px 24px rgb(0 0 0 / 0.45),
+    inset -4px -4px 10px rgb(0 0 0 / 0.3),
+    inset 3px 3px 8px rgb(255 255 255 / 0.07);
+  --clay-soft:
+    0 6px 18px rgb(0 0 0 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --clay-pressed:
+    inset 4px 4px 10px rgb(0 0 0 / 0.45),
+    inset -3px -3px 8px rgb(255 255 255 / 0.05);
 }
 
 @layer base {
   html {
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
@@ -75,6 +118,29 @@
       font-size: 16px;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.clay-raised {
+  box-shadow: var(--clay-raised);
+}
+
+.clay-soft {
+  box-shadow: var(--clay-soft);
+}
+
+.clay-pressed {
+  box-shadow: var(--clay-pressed);
 }
 
 .tabular-nums {

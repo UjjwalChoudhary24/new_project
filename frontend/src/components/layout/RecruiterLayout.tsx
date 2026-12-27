@@ -42,7 +42,7 @@ export function RecruiterLayout() {
           className="flex items-center gap-2.5 overflow-hidden text-sm font-semibold tracking-tight text-ink"
           onClick={() => isMobile && setMobileOpen(false)}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-clay-sm bg-status-ok text-status-okForeground">
             <Building2 className="h-4 w-4" />
           </span>
           {(!collapsed || isMobile) && <span className="truncate">HireProof Hiring</span>}
