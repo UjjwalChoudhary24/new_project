@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/Dialog'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
 
@@ -53,6 +54,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
     }>
   } | null>(null)
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
+  const [revokeTargetId, setRevokeTargetId] = useState<string | null>(null)
 
   const isRecruiter = user?.account_role === 'recruiter'
   const activeSection: RecruiterSection = section ?? (isRecruiter ? 'dashboard' : 'sharing')
@@ -163,97 +165,128 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const handleGrant = async (e: FormEvent) => {
     e.preventDefault()
     setFeedback(null)
-    const res = await apiFetch('/api/v1/recruiter/grants', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ recruiter_email: recruiterEmail.trim(), report_id: reportId }),
-    })
-    const payload = await res.json()
-    if (!res.ok) {
-      setFeedback({ tone: 'err', text: payload?.error?.message || 'Unable to share report.' })
-      return
+    try {
+      const res = await apiFetch('/api/v1/recruiter/grants', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ recruiter_email: recruiterEmail.trim(), report_id: reportId }),
+      })
+      const payload = await res.json()
+      if (!res.ok) {
+        setFeedback({ tone: 'err', text: payload?.error?.message || 'Unable to share report.' })
+        return
+      }
+      setRecruiterEmail('')
+      await queryClient.invalidateQueries({ queryKey: ['my-grants', user.id] })
+      setFeedback({ tone: 'ok', text: `Shared report with ${payload.recruiter_email}.` })
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while sharing report.' })
     }
-    setRecruiterEmail('')
-    await queryClient.invalidateQueries({ queryKey: ['my-grants', user.id] })
-    setFeedback({ tone: 'ok', text: `Shared report with ${payload.recruiter_email}.` })
   }
 
-  const handleRevoke = async (grantId: string) => {
-    await apiFetch(`/api/v1/recruiter/grants/${grantId}/revoke`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    await queryClient.invalidateQueries({ queryKey: ['my-grants', user.id] })
-    setFeedback({ tone: 'ok', text: 'Access grant revoked immediately.' })
+  const confirmRevoke = async () => {
+    if (!revokeTargetId) return
+    try {
+      const res = await apiFetch(`/api/v1/recruiter/grants/${revokeTargetId}/revoke`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (!res.ok) {
+        setFeedback({ tone: 'err', text: 'Unable to revoke access grant.' })
+        return
+      }
+      await queryClient.invalidateQueries({ queryKey: ['my-grants', user.id] })
+      setFeedback({ tone: 'ok', text: 'Access grant revoked immediately.' })
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while revoking access.' })
+    } finally {
+      setRevokeTargetId(null)
+    }
   }
 
   const handleSaveCompany = async (e: FormEvent) => {
     e.preventDefault()
     setFeedback(null)
-    const res = await apiFetch('/api/v1/recruiter/profile', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        company_name: companyName.trim(),
-        industry: companyIndustry.trim() || null,
-        company_domain: companyDomain.trim() || null,
-      }),
-    })
-    if (res.ok) {
-      await queryClient.invalidateQueries({ queryKey: ['recruiter-profile', user.id] })
-      setFeedback({ tone: 'ok', text: 'Company profile saved.' })
-    } else {
-      setFeedback({ tone: 'err', text: 'Unable to save company profile.' })
+    try {
+      const res = await apiFetch('/api/v1/recruiter/profile', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          company_name: companyName.trim(),
+          industry: companyIndustry.trim() || null,
+          company_domain: companyDomain.trim() || null,
+        }),
+      })
+      if (res.ok) {
+        await queryClient.invalidateQueries({ queryKey: ['recruiter-profile', user.id] })
+        setFeedback({ tone: 'ok', text: 'Company profile saved.' })
+      } else {
+        setFeedback({ tone: 'err', text: 'Unable to save company profile.' })
+      }
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while saving company profile.' })
     }
   }
 
   const handleCreateJob = async (e: FormEvent) => {
     e.preventDefault()
     setFeedback(null)
-    const res = await apiFetch('/api/v1/recruiter/jobs', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        title: jobTitle.trim(),
-        mandatory_skills: mandSkills.split(',').map((s) => s.trim()).filter(Boolean),
-        preferred_skills: prefSkills.split(',').map((s) => s.trim()).filter(Boolean),
-      }),
-    })
-    if (res.ok) {
-      setJobTitle('')
-      setMandSkills('')
-      setPrefSkills('')
-      await queryClient.invalidateQueries({ queryKey: ['recruiter-jobs', user.id] })
-      setFeedback({ tone: 'ok', text: 'Job requirement created.' })
-    } else {
-      setFeedback({ tone: 'err', text: 'Unable to create job requirement.' })
+    try {
+      const res = await apiFetch('/api/v1/recruiter/jobs', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          title: jobTitle.trim(),
+          mandatory_skills: mandSkills.split(',').map((s) => s.trim()).filter(Boolean),
+          preferred_skills: prefSkills.split(',').map((s) => s.trim()).filter(Boolean),
+        }),
+      })
+      if (res.ok) {
+        setJobTitle('')
+        setMandSkills('')
+        setPrefSkills('')
+        await queryClient.invalidateQueries({ queryKey: ['recruiter-jobs', user.id] })
+        setFeedback({ tone: 'ok', text: 'Job requirement created.' })
+      } else {
+        setFeedback({ tone: 'err', text: 'Unable to create job requirement.' })
+      }
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while creating job requirement.' })
     }
   }
 
   const handleCompare = async (postingId: string) => {
-    const res = await apiFetch('/api/v1/recruiter/compare', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ job_posting_id: postingId }),
-    })
-    if (res.ok) setCompareResult(await res.json())
+    try {
+      const res = await apiFetch('/api/v1/recruiter/compare', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ job_posting_id: postingId }),
+      })
+      if (!res.ok) {
+        setFeedback({ tone: 'err', text: 'Unable to compare candidates right now.' })
+        return
+      }
+      setCompareResult(await res.json())
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while comparing candidates.' })
+    }
   }
 
   // Candidate Consent & Report Sharing View
@@ -351,7 +384,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
                       variant="danger"
                       size="sm"
                       className="w-full shrink-0 sm:w-auto"
-                      onClick={() => void handleRevoke(g.id)}
+                      onClick={() => setRevokeTargetId(g.id)}
                     >
                       Revoke
                     </Button>
@@ -361,6 +394,15 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
             </CardContent>
           </Card>
         </div>
+
+        <ConfirmDialog
+          open={revokeTargetId !== null}
+          onOpenChange={(open) => !open && setRevokeTargetId(null)}
+          title="Revoke access grant?"
+          description="This recruiter will immediately lose access to your shared report."
+          confirmLabel="Revoke access"
+          onConfirm={confirmRevoke}
+        />
       </div>
     )
   }

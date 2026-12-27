@@ -32,9 +32,9 @@ export function Buddy({ face = 'hello', size = 'md', bob = false, className }: B
           transform: `scale(${scale})`,
           transformOrigin: 'center center',
           borderRadius: '48% 52% 45% 55% / 58% 56% 44% 42%',
-          background: 'var(--clay-lavender)',
+          background: 'rgb(var(--clay-lavender))',
           boxShadow:
-            'inset -10px -12px 20px rgb(53 36 74 / 0.18), inset 10px 12px 20px rgb(255 255 255 / 0.54), 0 18px 28px rgb(53 36 74 / 0.16)',
+            'inset -10px -12px 20px rgb(31 36 64 / 0.18), inset 10px 12px 20px rgb(255 255 255 / 0.52), 0 18px 28px rgb(0 0 0 / 0.18)',
         }}
       >
         {/* Soft specular clay highlight */}
@@ -86,10 +86,10 @@ export function Buddy({ face = 'hello', size = 'md', bob = false, className }: B
           <i
             className="absolute left-[58px] top-[80px] block h-[17px] w-[34px]"
             style={{
-              border: '5px solid #35244A',
+              border: '5px solid rgb(var(--clay-ink))',
               borderTop: 0,
               borderRadius: '0 0 40px 40px',
-              background: face === 'happy' ? '#35244A' : 'transparent',
+              background: face === 'happy' ? 'rgb(var(--clay-ink))' : 'transparent',
             }}
           />
         )}

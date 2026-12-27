@@ -10,12 +10,13 @@ import {
   KeyRound,
   Mail,
   Moon,
+  MoonStar,
   Sun,
   Target,
   UserCircle,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { useTheme } from '@/context/ThemeContext'
+import { getNextTheme, useTheme } from '@/context/ThemeContext'
 import { ApiClientError } from '@/lib/api'
 import { authApi } from '@/lib/authApi'
 import { getDashboardPathForRole } from '@/lib/roleRouting'
@@ -122,6 +123,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   } = useAuth()
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
+  const nextTheme = getNextTheme(theme)
 
   const [loginMethod, setLoginMethod] = useState<'password' | 'code'>('password')
   const [fullName, setFullName] = useState('')
@@ -522,7 +524,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-1.5 top-[31px] flex h-10 w-10 items-center justify-center rounded-clay-sm text-ink-muted hover:bg-subtle hover:text-ink"
+                        className="absolute right-1.5 top-[28px] flex h-10 w-10 items-center justify-center rounded-clay-sm text-ink-muted hover:bg-subtle hover:text-ink"
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -618,7 +620,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2">
         <nav
           aria-label="Auth navigation"
-          className="capsule-surface pointer-events-auto flex items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5 dark:border-white/12"
+          className="capsule-surface pointer-events-auto flex items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5 dark:border-white/[0.12]"
         >
           <Link
             to="/"
@@ -638,10 +640,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            aria-label={`Switch to ${nextTheme} mode`}
+            title={`Current: ${theme} · Switch to ${nextTheme} mode`}
             className="flex h-[42px] w-[42px] items-center justify-center rounded-pill text-ink-muted hover:bg-subtle hover:text-ink"
           >
-            {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            {theme === 'light' && <Moon className="h-4 w-4" />}
+            {theme === 'dark' && <MoonStar className="h-4 w-4" />}
+            {theme === 'night' && <Sun className="h-4 w-4" />}
           </button>
           <Link
             to={mode === 'login' ? '/register' : '/login'}

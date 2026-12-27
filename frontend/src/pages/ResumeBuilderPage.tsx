@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, Eye, Plus, Save, Trash2 } from 'lucide-react'
@@ -80,22 +80,26 @@ export function ResumeBuilderPage() {
         headers: { Authorization: `Bearer ${accessToken}` },
       })
       if (!res.ok) throw new Error('Unable to load resume.')
-      const json = (await res.json()) as ResumeDetail
-      const latest = json.versions[0]
-      if (latest) {
-        const sum = String(latest.content_json.summary ?? '')
-        const skillsArr = Array.isArray(latest.content_json.skills)
-          ? latest.content_json.skills
-          : []
-        const sk = skillsArr.map(String).join(', ')
-        setEditSummary(sum)
-        setEditSkills(sk)
-        setSavedSnapshot(`${sum}||${sk}`)
-      }
-      return json
+      return (await res.json()) as ResumeDetail
     },
     enabled: Boolean(user && accessToken && activeId),
   })
+
+  const latestVersion = detail?.versions?.[0]
+
+  // Keep editor fields synced with the currently selected resume even when React Query serves cache
+  useEffect(() => {
+    if (!detail || !latestVersion) return
+    const sum = String(latestVersion.content_json.summary ?? '')
+    const skillsArr = Array.isArray(latestVersion.content_json.skills)
+      ? latestVersion.content_json.skills
+      : []
+    const sk = skillsArr.map(String).join(', ')
+    setEditSummary(sum)
+    setEditSkills(sk)
+    setSavedSnapshot(`${sum}||${sk}`)
+    setPreviewHtml('')
+  }, [detail?.id, latestVersion?.id])
 
   if (authLoading) return <Skeleton className="h-44 w-full rounded-clay-md" />
 
@@ -113,7 +117,6 @@ export function ResumeBuilderPage() {
     )
   }
 
-  const latestVersion = detail?.versions?.[0]
   const isDirty = `${editSummary}||${editSkills}` !== savedSnapshot
 
   const handleCreate = async (e: FormEvent) => {
@@ -183,36 +186,44 @@ export function ResumeBuilderPage() {
 
   const handlePreview = async () => {
     if (!detail || !latestVersion) return
-    const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/html`, {
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) {
-      setPreviewHtml(await res.text())
-      toast.info('Preview refreshed.')
-    } else {
-      toast.error('Could not load preview.')
+    try {
+      const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/html`, {
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (res.ok) {
+        setPreviewHtml(await res.text())
+        toast.info('Preview refreshed.')
+      } else {
+        toast.error('Could not load preview.')
+      }
+    } catch {
+      toast.error('Network error while loading preview.')
     }
   }
 
   const handleDownloadPdf = async () => {
     if (!detail || !latestVersion) return
-    const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/pdf`, {
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (!res.ok) {
-      toast.error('PDF export failed. Please try again.')
-      return
+    try {
+      const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/pdf`, {
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (!res.ok) {
+        toast.error('PDF export failed. Please try again.')
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${detail.title.replace(/\s+/g, '_')}_v${latestVersion.version_number}.pdf`
+      link.click()
+      URL.revokeObjectURL(url)
+      toast.success('PDF downloaded.')
+    } catch {
+      toast.error('Network error while downloading PDF.')
     }
-    const blob = await res.blob()
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${detail.title.replace(/\s+/g, '_')}_v${latestVersion.version_number}.pdf`
-    link.click()
-    URL.revokeObjectURL(url)
-    toast.success('PDF downloaded.')
   }
 
   const confirmDelete = async () => {
@@ -234,6 +245,8 @@ export function ResumeBuilderPage() {
       } else {
         toast.error('Could not delete resume.')
       }
+    } catch {
+      toast.error('Network error while deleting resume.')
     } finally {
       setBusy(false)
       setDeleteTarget(null)

@@ -236,25 +236,29 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
 
   const apiCall = async (url: string, init: RequestInit, okText: string, invalidate: string[]) => {
     setMsg(null)
-    const res = await apiFetch(url, {
-      ...init,
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...authHeader, ...(init.headers ?? {}) },
-    })
-    if (!res.ok) {
-      let errMsg = 'Request failed.'
-      try {
-        errMsg = (await res.json())?.error?.message || errMsg
-      } catch {
-        // non-JSON
+    try {
+      const res = await apiFetch(url, {
+        ...init,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeader, ...(init.headers ?? {}) },
+      })
+      if (!res.ok) {
+        let errMsg = 'Request failed.'
+        try {
+          errMsg = (await res.json())?.error?.message || errMsg
+        } catch {
+          // non-JSON
+        }
+        setMsg({ tone: 'err', text: errMsg })
+        return
       }
-      setMsg({ tone: 'err', text: errMsg })
-      return
+      for (const k of invalidate) {
+        await qc.invalidateQueries({ queryKey: [k] })
+      }
+      setMsg({ tone: 'ok', text: okText })
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error. Please try again.' })
     }
-    for (const k of invalidate) {
-      await qc.invalidateQueries({ queryKey: [k] })
-    }
-    setMsg({ tone: 'ok', text: okText })
   }
 
   const submitPost = async (e: FormEvent) => {

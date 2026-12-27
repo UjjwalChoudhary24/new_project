@@ -13,6 +13,7 @@ import {
   Mail,
   Map,
   Moon,
+  MoonStar,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -23,7 +24,7 @@ import {
 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useAuth } from '@/context/AuthContext'
-import { useTheme } from '@/context/ThemeContext'
+import { getNextTheme, useTheme } from '@/context/ThemeContext'
 import { getDashboardPathForRole } from '@/lib/roleRouting'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
@@ -121,7 +122,8 @@ const FOOTER_COLUMNS = [
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const { user } = useAuth()
-  const { theme, toggleTheme } = useTheme()
+  const { theme, toggleTheme, setPreference } = useTheme()
+  const nextTheme = getNextTheme(theme)
   const { scrollToTop } = useSmoothScroll()
   const [menuOpen, setMenuOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
@@ -200,7 +202,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-2.5 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2">
         <nav
           aria-label="Website navigation"
-          className="capsule-surface pointer-events-auto flex max-w-full items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5 dark:border-white/12"
+          className="capsule-surface pointer-events-auto flex max-w-full items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5 dark:border-white/[0.12]"
         >
           {/* Brand icon */}
           <Link
@@ -253,15 +255,13 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            aria-label={`Switch to ${nextTheme} mode`}
+            title={`Current: ${theme} · Switch to ${nextTheme} mode`}
             className="hidden h-[42px] w-[42px] shrink-0 items-center justify-center rounded-pill text-ink-muted transition-colors duration-150 hover:bg-subtle hover:text-ink active:scale-95 sm:inline-flex"
           >
-            {theme === 'light' ? (
-              <Moon className="h-[17px] w-[17px]" aria-hidden="true" />
-            ) : (
-              <Sun className="h-[17px] w-[17px]" aria-hidden="true" />
-            )}
+            {theme === 'light' && <Moon className="h-[17px] w-[17px]" aria-hidden="true" />}
+            {theme === 'dark' && <MoonStar className="h-[17px] w-[17px]" aria-hidden="true" />}
+            {theme === 'night' && <Sun className="h-[17px] w-[17px]" aria-hidden="true" />}
           </button>
 
           {/* Sign in inside bottom capsule (desktop) */}
@@ -355,19 +355,30 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <HeadlineFontPicker compact className="justify-start" />
               </div>
 
-              <Button variant="secondary" size="sm" onClick={toggleTheme}>
-                {theme === 'light' ? (
-                  <>
-                    <Moon className="h-4 w-4" aria-hidden="true" />
-                    Dark mode
-                  </>
-                ) : (
-                  <>
-                    <Sun className="h-4 w-4" aria-hidden="true" />
-                    Light mode
-                  </>
-                )}
-              </Button>
+              <div className="space-y-1.5">
+                <p className="px-1 text-[13px] font-extrabold text-ink-muted">Appearance</p>
+                <div role="group" aria-label="Theme mode" className="inline-flex items-center gap-1 rounded-pill border border-line bg-canvas/70 p-1">
+                  {(['light', 'dark', 'night'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={theme === m}
+                      onClick={() => setPreference(m)}
+                      className={cn(
+                        'inline-flex min-h-[38px] items-center gap-1.5 rounded-pill px-3 text-[13px] font-extrabold capitalize transition-colors',
+                        theme === m
+                          ? 'bg-clay-lavender text-clay-ink shadow-clay-raised'
+                          : 'text-ink-muted hover:text-ink',
+                      )}
+                    >
+                      {m === 'light' && <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {m === 'dark' && <Moon className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {m === 'night' && <MoonStar className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 border-t border-line pt-4">

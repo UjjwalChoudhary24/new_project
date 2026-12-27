@@ -26,6 +26,7 @@ export function NotifyAdminPage() {
         credentials: 'include',
         headers: authHeader,
       })
+      if (!res.ok) throw new Error('Unable to load notification overview.')
       return await res.json()
     },
     enabled: Boolean(accessToken),
@@ -57,29 +58,44 @@ export function NotifyAdminPage() {
 
   const createCampaign = async (e: FormEvent) => {
     e.preventDefault()
-    const res = await apiFetch('/api/v1/notify/admin/campaigns', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...authHeader },
-      body: JSON.stringify({ name: name.trim(), subject: subject.trim(), body_text: bodyText.trim(), category: 'marketing' }),
-    })
-    if (res.ok) {
-      setName('')
-      setSubject('')
-      setBodyText('')
-      await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
-      setMsg('Campaign draft created.')
+    try {
+      const res = await apiFetch('/api/v1/notify/admin/campaigns', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({ name: name.trim(), subject: subject.trim(), body_text: bodyText.trim(), category: 'marketing' }),
+      })
+      if (res.ok) {
+        setName('')
+        setSubject('')
+        setBodyText('')
+        await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
+        setMsg('Campaign draft created.')
+      } else {
+        setMsg('Could not create campaign draft.')
+      }
+    } catch {
+      setMsg('Network error while creating campaign draft.')
     }
   }
 
   const applyCampaignStatus = async (id: string, status: string) => {
-    await apiFetch(`/api/v1/notify/admin/campaigns/${id}`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...authHeader },
-      body: JSON.stringify({ status }),
-    })
-    await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
+    try {
+      const res = await apiFetch(`/api/v1/notify/admin/campaigns/${id}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({ status }),
+      })
+      if (!res.ok) {
+        setMsg('Could not update campaign status.')
+        return
+      }
+      await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
+      setMsg(`Campaign updated to ${status}.`)
+    } catch {
+      setMsg('Network error while updating campaign status.')
+    }
   }
 
   const setStatus = async (id: string, status: string) => {
@@ -91,20 +107,26 @@ export function NotifyAdminPage() {
   }
 
   const runWorkerNow = async () => {
-    const res = await apiFetch('/api/v1/notify/admin/campaigns/process', {
-      method: 'POST',
-      credentials: 'include',
-      headers: authHeader,
-    })
-    if (res.ok) {
-      const stats = await res.json()
-      setMsg(
-        stats.skipped_reason
-          ? `Campaign worker skipped: ${stats.skipped_reason}`
-          : `Processed ${stats.campaigns_processed} campaign(s): ${stats.sent} sent, ${stats.failed} failed, ${stats.suppressed} suppressed.`,
-      )
-      await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
-      await qc.invalidateQueries({ queryKey: ['notify-admin-overview'] })
+    try {
+      const res = await apiFetch('/api/v1/notify/admin/campaigns/process', {
+        method: 'POST',
+        credentials: 'include',
+        headers: authHeader,
+      })
+      if (res.ok) {
+        const stats = await res.json()
+        setMsg(
+          stats.skipped_reason
+            ? `Campaign worker skipped: ${stats.skipped_reason}`
+            : `Processed ${stats.campaigns_processed} campaign(s): ${stats.sent} sent, ${stats.failed} failed, ${stats.suppressed} suppressed.`,
+        )
+        await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
+        await qc.invalidateQueries({ queryKey: ['notify-admin-overview'] })
+      } else {
+        setMsg('Could not trigger campaign worker.')
+      }
+    } catch {
+      setMsg('Network error while running campaign worker.')
     }
   }
 

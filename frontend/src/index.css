@@ -8,48 +8,48 @@
   --font-head-settings: 'SOFT' 100;
   --font-body: 'Nunito Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Light — Soft Sky clay palette (WCAG AA verified) */
-  --bg-canvas: #dcefff;
-  --bg-surface: #ffffff;
-  --bg-subtle: #edf5ff;
-  --border-line: #c9d9ee;
-  --edge: #7a6b94;
-  --hill: #bfead6;
-  --hill-back: #d2f1e5;
+  /* Light — Morning Sky clay palette (RGB channels for Tailwind opacity support, WCAG AA verified) */
+  --bg-canvas: 228 241 251;
+  --bg-surface: 255 255 255;
+  --bg-subtle: 237 245 252;
+  --border-line: 198 216 235;
+  --edge: 108 122 146;
+  --hill: 189 233 216;
+  --hill-back: 214 242 232;
 
-  --text-primary: #35244a;
-  --text-secondary: #5e4f75;
-  --text-tertiary: #5e4f75;
+  --text-primary: 31 36 64;
+  --text-secondary: 74 85 112;
+  --text-tertiary: 74 85 112;
 
-  --link: #5a3bc0;
-  --accent: #5a3bc0;
-  --accent-hover: #492ea8;
-  --accent-soft: #e9e2ff;
-  --accent-foreground: #ffffff;
+  --link: 76 63 217;
+  --accent: 76 63 217;
+  --accent-hover: 60 48 184;
+  --accent-soft: 232 230 255;
+  --accent-foreground: 255 255 255;
 
-  --status-ok: #146143;
-  --status-ok-soft: #daf3e8;
-  --status-ok-foreground: #ffffff;
-  --status-pending: #ffd66b;
-  --status-pending-ink: #35244a;
-  --status-warn: #7b4e00;
-  --status-warn-soft: #fff2c7;
-  --status-err: #a8243f;
-  --status-err-soft: #ffe3e9;
-  --status-err-foreground: #ffffff;
+  --status-ok: 18 102 68;
+  --status-ok-soft: 214 245 232;
+  --status-ok-foreground: 255 255 255;
+  --status-pending: 255 212 96;
+  --status-pending-ink: 31 36 64;
+  --status-warn: 133 77 14;
+  --status-warn-soft: 254 243 199;
+  --status-err: 172 34 62;
+  --status-err-soft: 255 227 233;
+  --status-err-foreground: 255 255 255;
 
-  /* Fixed clay fills — text on these is ALWAYS #35244A in both themes */
-  --clay-mint: #8fe0bd;
-  --clay-sun: #ffd66b;
-  --clay-pink: #ff9fb2;
-  --clay-lavender: #c9b6ff;
-  --clay-raw: #e4deec;
-  --clay-ink: #35244a;
+  /* Clay fills — paired with --clay-ink for crisp contrast in every theme */
+  --clay-mint: 134 224 188;
+  --clay-sun: 255 212 96;
+  --clay-pink: 255 162 182;
+  --clay-lavender: 194 184 255;
+  --clay-raw: 224 229 239;
+  --clay-ink: 31 36 64;
 
   /* Subtle static sky glow (zero blur filter cost during scroll) */
   --sky-glow:
-    radial-gradient(62% 48% at 14% 0%, rgb(255 255 255 / 0.65) 0%, transparent 70%),
-    radial-gradient(50% 42% at 88% 8%, rgb(201 182 255 / 0.24) 0%, transparent 68%);
+    radial-gradient(62% 48% at 14% 0%, rgb(255 255 255 / 0.72) 0%, transparent 70%),
+    radial-gradient(50% 42% at 88% 8%, rgb(194 184 255 / 0.24) 0%, transparent 68%);
 
   /* Shape & Depth */
   --r-sm: 16px;
@@ -58,68 +58,132 @@
   --r-pill: 999px;
 
   --clay-raised:
-    0 8px 18px rgb(53 36 74 / 0.15),
-    inset -4px -5px 9px rgb(53 36 74 / 0.12),
-    inset 4px 5px 9px rgb(255 255 255 / 0.55);
-  --clay-soft: 0 14px 30px rgb(53 36 74 / 0.12);
+    0 8px 18px rgb(31 36 64 / 0.14),
+    inset -4px -5px 9px rgb(31 36 64 / 0.1),
+    inset 4px 5px 9px rgb(255 255 255 / 0.58);
+  --clay-soft: 0 14px 30px rgb(31 36 64 / 0.11);
   --clay-pressed:
-    inset 4px 5px 9px rgb(53 36 74 / 0.16),
-    inset -3px -3px 8px rgb(255 255 255 / 0.6);
+    inset 4px 5px 9px rgb(31 36 64 / 0.14),
+    inset -3px -3px 8px rgb(255 255 255 / 0.65);
   --capsule-shadow:
-    0 18px 40px rgb(53 36 74 / 0.18),
-    0 4px 12px rgb(53 36 74 / 0.1),
+    0 18px 40px rgb(31 36 64 / 0.18),
+    0 4px 12px rgb(31 36 64 / 0.1),
     inset 0 2px 4px rgb(255 255 255 / 0.85),
-    inset 0 -3px 6px rgb(53 36 74 / 0.08);
+    inset 0 -3px 6px rgb(31 36 64 / 0.08);
 }
 
 .dark {
-  /* Dark — Plum Night clay palette (WCAG AA verified) */
-  --bg-canvas: #221a38;
-  --bg-surface: #3a2f57;
-  --bg-subtle: #463a68;
-  --border-line: #56497a;
-  --edge: #9d8fc0;
-  --hill: #2c4a4a;
-  --hill-back: #263f47;
+  /* Dark — Midnight Slate & Aurora Cyan palette (WCAG AA verified) */
+  --bg-canvas: 15 23 42;
+  --bg-surface: 24 34 54;
+  --bg-subtle: 33 47 73;
+  --border-line: 51 68 99;
+  --edge: 120 142 178;
+  --hill: 20 56 64;
+  --hill-back: 17 44 58;
 
-  --text-primary: #f6efff;
-  --text-secondary: #cdc1e4;
-  --text-tertiary: #cdc1e4;
+  --text-primary: 241 245 249;
+  --text-secondary: 176 190 211;
+  --text-tertiary: 176 190 211;
 
-  --link: #cbbbff;
-  --accent: #cbbbff;
-  --accent-hover: #ddd2ff;
-  --accent-soft: rgb(201 182 255 / 0.2);
-  --accent-foreground: #35244a;
+  --link: 56 189 248;
+  --accent: 56 189 248;
+  --accent-hover: 125 211 252;
+  --accent-soft: 20 54 79;
+  --accent-foreground: 12 20 36;
 
-  --status-ok: #8fe0bd;
-  --status-ok-soft: rgb(143 224 189 / 0.18);
-  --status-ok-foreground: #35244a;
-  --status-pending: #ffd66b;
-  --status-pending-ink: #35244a;
-  --status-warn: #ffd66b;
-  --status-warn-soft: rgb(255 214 107 / 0.18);
-  --status-err: #ffb3c1;
-  --status-err-soft: rgb(255 179 193 / 0.18);
-  --status-err-foreground: #35244a;
+  --status-ok: 94 234 212;
+  --status-ok-soft: 18 62 58;
+  --status-ok-foreground: 15 23 42;
+  --status-pending: 255 209 102;
+  --status-pending-ink: 15 23 42;
+  --status-warn: 252 211 77;
+  --status-warn-soft: 66 51 22;
+  --status-err: 253 164 175;
+  --status-err-soft: 76 31 44;
+  --status-err-foreground: 15 23 42;
+
+  --clay-mint: 110 231 183;
+  --clay-sun: 255 209 102;
+  --clay-pink: 253 164 175;
+  --clay-lavender: 165 180 252;
+  --clay-raw: 203 213 225;
+  --clay-ink: 15 23 42;
 
   --sky-glow:
-    radial-gradient(60% 44% at 18% 0%, rgb(201 182 255 / 0.14) 0%, transparent 72%),
-    radial-gradient(48% 40% at 86% 6%, rgb(143 224 189 / 0.08) 0%, transparent 70%);
+    radial-gradient(58% 46% at 15% 0%, rgb(56 189 248 / 0.16) 0%, transparent 72%),
+    radial-gradient(48% 40% at 86% 8%, rgb(110 231 183 / 0.1) 0%, transparent 70%);
 
   --clay-raised:
-    0 8px 18px rgb(0 0 0 / 0.36),
-    inset -4px -5px 9px rgb(0 0 0 / 0.22),
-    inset 3px 4px 8px rgb(255 255 255 / 0.12);
-  --clay-soft: 0 14px 30px rgb(0 0 0 / 0.3);
+    0 8px 18px rgb(0 0 0 / 0.4),
+    inset -4px -5px 9px rgb(0 0 0 / 0.24),
+    inset 3px 4px 8px rgb(255 255 255 / 0.16);
+  --clay-soft: 0 14px 30px rgb(0 0 0 / 0.34);
   --clay-pressed:
-    inset 4px 5px 9px rgb(0 0 0 / 0.4),
-    inset -3px -3px 8px rgb(255 255 255 / 0.07);
+    inset 4px 5px 9px rgb(0 0 0 / 0.42),
+    inset -3px -3px 8px rgb(255 255 255 / 0.06);
   --capsule-shadow:
-    0 18px 42px rgb(0 0 0 / 0.48),
-    0 4px 12px rgb(0 0 0 / 0.32),
+    0 18px 42px rgb(0 0 0 / 0.5),
+    0 4px 12px rgb(0 0 0 / 0.34),
     inset 0 1px 2px rgb(255 255 255 / 0.14),
-    inset 0 -3px 6px rgb(0 0 0 / 0.22);
+    inset 0 -3px 6px rgb(0 0 0 / 0.24);
+}
+
+.night {
+  /* Night — Obsidian Warm & Sunset Amber palette (ultra-low glare OLED night mode) */
+  --bg-canvas: 8 10 15;
+  --bg-surface: 17 21 30;
+  --bg-subtle: 24 30 43;
+  --border-line: 40 49 66;
+  --edge: 110 120 138;
+  --hill: 14 31 32;
+  --hill-back: 12 24 27;
+
+  --text-primary: 234 230 223;
+  --text-secondary: 168 171 178;
+  --text-tertiary: 168 171 178;
+
+  --link: 245 185 113;
+  --accent: 245 185 113;
+  --accent-hover: 250 208 148;
+  --accent-soft: 46 34 19;
+  --accent-foreground: 18 14 10;
+
+  --status-ok: 111 209 166;
+  --status-ok-soft: 18 46 36;
+  --status-ok-foreground: 17 21 30;
+  --status-pending: 245 201 107;
+  --status-pending-ink: 17 21 30;
+  --status-warn: 245 201 107;
+  --status-warn-soft: 48 38 16;
+  --status-err: 242 153 168;
+  --status-err-soft: 56 26 34;
+  --status-err-foreground: 17 21 30;
+
+  --clay-mint: 111 209 166;
+  --clay-sun: 245 201 107;
+  --clay-pink: 232 153 168;
+  --clay-lavender: 180 167 245;
+  --clay-raw: 194 192 188;
+  --clay-ink: 17 21 30;
+
+  --sky-glow:
+    radial-gradient(56% 44% at 18% 0%, rgb(245 185 113 / 0.11) 0%, transparent 72%),
+    radial-gradient(46% 38% at 85% 6%, rgb(180 167 245 / 0.07) 0%, transparent 70%);
+
+  --clay-raised:
+    0 8px 18px rgb(0 0 0 / 0.55),
+    inset -4px -5px 9px rgb(0 0 0 / 0.3),
+    inset 3px 4px 8px rgb(255 248 235 / 0.12);
+  --clay-soft: 0 14px 32px rgb(0 0 0 / 0.48);
+  --clay-pressed:
+    inset 4px 5px 9px rgb(0 0 0 / 0.55),
+    inset -3px -3px 8px rgb(255 248 235 / 0.05);
+  --capsule-shadow:
+    0 20px 44px rgb(0 0 0 / 0.65),
+    0 4px 14px rgb(0 0 0 / 0.45),
+    inset 0 1px 2px rgb(255 248 235 / 0.1),
+    inset 0 -3px 6px rgb(0 0 0 / 0.34);
 }
 
 @layer base {
@@ -129,28 +193,29 @@
     scroll-behavior: auto;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
-    background-color: var(--bg-canvas);
+    background-color: rgb(var(--bg-canvas));
   }
 
   body {
-    background-color: var(--bg-canvas);
+    background-color: rgb(var(--bg-canvas));
     background-image: var(--sky-glow);
     background-repeat: no-repeat;
-    color: var(--text-primary);
+    color: rgb(var(--text-primary));
     min-height: 100dvh;
     font-size: 17px;
     line-height: 1.5;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   * {
-    border-color: var(--border-line);
+    border-color: rgb(var(--border-line));
   }
 
   :focus-visible {
-    outline: 3px solid var(--text-primary);
+    outline: 3px solid rgb(var(--text-primary));
     outline-offset: 3px;
   }
 

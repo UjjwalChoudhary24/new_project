@@ -27,12 +27,12 @@ export function ScoreRing({
 
   const strokeColor =
     tone === 'ok'
-      ? 'var(--status-ok)'
+      ? 'rgb(var(--status-ok))'
       : tone === 'pending'
-        ? 'var(--status-pending)'
+        ? 'rgb(var(--status-pending))'
         : tone === 'err'
-          ? 'var(--status-err)'
-          : 'var(--accent)'
+          ? 'rgb(var(--status-err))'
+          : 'rgb(var(--accent))'
 
   return (
     <div
@@ -53,7 +53,7 @@ export function ScoreRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--clay-raw)"
+            stroke="rgb(var(--clay-raw))"
             strokeWidth={stroke}
           />
           <circle

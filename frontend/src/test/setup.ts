@@ -31,3 +31,8 @@ if (typeof window !== 'undefined' && typeof window.localStorage?.getItem !== 'fu
     writable: true,
   })
 }
+
+if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+  // JSDOM logs "Not implemented: window.scrollTo" on route transitions in SmoothScrollProvider.
+  window.scrollTo = () => {}
+}

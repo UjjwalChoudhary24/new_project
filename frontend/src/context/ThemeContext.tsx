@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-export type ThemeMode = 'light' | 'dark' | 'system'
+export type ThemeMode = 'light' | 'dark' | 'night' | 'system'
 export type HeadlineFont = 'fraunces' | 'shantell' | 'baloo'
-type ResolvedTheme = 'light' | 'dark'
+export type ResolvedTheme = 'light' | 'dark' | 'night'
 
 export const HEADLINE_FONTS: Array<{
   id: HeadlineFont
@@ -34,14 +34,21 @@ export const HEADLINE_FONTS: Array<{
   },
 ]
 
+const THEME_META_COLOR: Record<ResolvedTheme, string> = {
+  light: '#E4F1FB',
+  dark: '#0F172A',
+  night: '#080A0F',
+}
+
 interface ThemeContextValue {
-  /** Active resolved theme ('light' or 'dark') */
+  /** Active resolved theme ('light', 'dark', or 'night') */
   theme: ResolvedTheme
-  /** Stored preference ('light', 'dark', or 'system') */
+  /** Stored preference ('light', 'dark', 'night', or 'system') */
   preference: ThemeMode
   setPreference: (mode: ThemeMode) => void
+  /** Cycles light -> dark -> night -> light */
   toggleTheme: () => void
-  /** Active headline typeface from the clay preview */
+  /** Active headline typeface */
   headlineFont: HeadlineFont
   setHeadlineFont: (font: HeadlineFont) => void
 }
@@ -57,7 +64,9 @@ function readStoredPreference(): ThemeMode {
       return 'system'
     }
     const saved = window.localStorage.getItem(STORAGE_KEY)
-    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved
+    if (saved === 'light' || saved === 'dark' || saved === 'night' || saved === 'system') {
+      return saved
+    }
     return 'system'
   } catch {
     return 'system'
@@ -77,16 +86,22 @@ function readStoredFont(): HeadlineFont {
   }
 }
 
-function getSystemTheme(): ResolvedTheme {
+function getSystemTheme(): 'light' | 'dark' {
   if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
     return 'dark'
   }
   return 'light'
 }
 
+export function getNextTheme(current: ResolvedTheme): ResolvedTheme {
+  if (current === 'light') return 'dark'
+  if (current === 'dark') return 'night'
+  return 'light'
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemeMode>(readStoredPreference)
-  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
+  const [systemTheme, setSystemTheme] = useState<'light' | 'dark'>(getSystemTheme)
   const [headlineFont, setHeadlineFontState] = useState<HeadlineFont>(readStoredFont)
 
   useEffect(() => {
@@ -100,7 +115,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolved: ResolvedTheme = preference === 'system' ? systemTheme : preference
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', resolved === 'dark')
+    const root = document.documentElement
+    root.classList.toggle('dark', resolved === 'dark' || resolved === 'night')
+    root.classList.toggle('night', resolved === 'night')
+    root.dataset.theme = resolved
+
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      meta.setAttribute('content', THEME_META_COLOR[resolved])
+    }
+
     try {
       if (typeof window.localStorage?.setItem === 'function') {
         window.localStorage.setItem(STORAGE_KEY, preference)
@@ -131,8 +155,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setHeadlineFont = (font: HeadlineFont) => setHeadlineFontState(font)
   const toggleTheme = () =>
     setPreferenceState((prev) => {
-      const current = prev === 'system' ? systemTheme : prev
-      return current === 'light' ? 'dark' : 'light'
+      const current: ResolvedTheme = prev === 'system' ? systemTheme : prev
+      return getNextTheme(current)
     })
 
   return (

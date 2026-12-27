@@ -49,6 +49,7 @@ export function NotifySettingsPage() {
         credentials: 'include',
         headers: authHeader,
       })
+      if (!res.ok) throw new Error('Unable to load notification preferences.')
       return (await res.json()) as PrefsMap
     },
     enabled: Boolean(accessToken),
@@ -75,59 +76,73 @@ export function NotifySettingsPage() {
 
   const togglePref = async (key: string, nextVal: boolean) => {
     setMsg(null)
-    const res = await apiFetch('/api/v1/notify/preferences', {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...authHeader },
-      body: JSON.stringify({ [key]: nextVal }),
-    })
-    if (res.ok) {
-      await qc.invalidateQueries({ queryKey: ['notify-prefs'] })
-      setMsg({ tone: 'ok', text: 'Notification preference saved.' })
+    try {
+      const res = await apiFetch('/api/v1/notify/preferences', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({ [key]: nextVal }),
+      })
+      if (res.ok) {
+        await qc.invalidateQueries({ queryKey: ['notify-prefs'] })
+        setMsg({ tone: 'ok', text: 'Notification preference saved.' })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not save notification preference.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while saving preference.' })
     }
   }
 
   const sendLinkOtp = async (e: FormEvent) => {
     e.preventDefault()
     setMsg(null)
-    const res = await apiFetch('/api/v1/notify/contacts/request-otp', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...authHeader },
-      body: JSON.stringify({ contact_type: contactType, contact_value: contactVal.trim() }),
-    })
-    const body = await res.json()
-    if (!res.ok) {
-      setMsg({ tone: 'err', text: body?.error?.message || 'Unable to send OTP.' })
-      return
+    try {
+      const res = await apiFetch('/api/v1/notify/contacts/request-otp', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({ contact_type: contactType, contact_value: contactVal.trim() }),
+      })
+      const body = await res.json()
+      if (!res.ok) {
+        setMsg({ tone: 'err', text: body?.error?.message || 'Unable to send OTP.' })
+        return
+      }
+      setOtpSent(true)
+      setMsg({ tone: 'ok', text: 'Verification code sent.' })
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while sending verification code.' })
     }
-    setOtpSent(true)
-    setMsg({ tone: 'ok', text: 'Verification code sent.' })
   }
 
   const verifyLinkOtp = async (e: FormEvent) => {
     e.preventDefault()
     setMsg(null)
-    const res = await apiFetch('/api/v1/notify/contacts/verify', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...authHeader },
-      body: JSON.stringify({
-        contact_type: contactType,
-        contact_value: contactVal.trim(),
-        code: otpCode.trim(),
-      }),
-    })
-    const body = await res.json()
-    if (!res.ok) {
-      setMsg({ tone: 'err', text: body?.error?.message || 'OTP verification failed.' })
-      return
+    try {
+      const res = await apiFetch('/api/v1/notify/contacts/verify', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({
+          contact_type: contactType,
+          contact_value: contactVal.trim(),
+          code: otpCode.trim(),
+        }),
+      })
+      const body = await res.json()
+      if (!res.ok) {
+        setMsg({ tone: 'err', text: body?.error?.message || 'OTP verification failed.' })
+        return
+      }
+      setOtpSent(false)
+      setOtpCode('')
+      setContactVal('')
+      await qc.invalidateQueries({ queryKey: ['notify-contacts'] })
+      setMsg({ tone: 'ok', text: 'Contact verified and linked to your account.' })
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while verifying code.' })
     }
-    setOtpSent(false)
-    setOtpCode('')
-    setContactVal('')
-    await qc.invalidateQueries({ queryKey: ['notify-contacts'] })
-    setMsg({ tone: 'ok', text: 'Contact verified and linked to your account.' })
   }
 
   if (isLoading) return <Skeleton className="h-44 w-full rounded-xl" />
@@ -227,7 +242,7 @@ export function NotifySettingsPage() {
                   type="checkbox"
                   checked={Boolean(prefs?.[item.key])}
                   onChange={(e) => void togglePref(item.key, e.target.checked)}
-                  className="h-4 w-4 accent-indigo-600"
+                  className="h-4 w-4 accent-[rgb(var(--accent))]"
                 />
               </label>
             ))}

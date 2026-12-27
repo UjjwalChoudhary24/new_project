@@ -110,46 +110,63 @@ export function DocumentsPage() {
   }
 
   const handleInspect = async (id: string) => {
-    const res = await apiFetch(`/api/v1/documents/${id}`, {
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) setSelectedDoc((await res.json()) as UploadedDoc)
+    try {
+      const res = await apiFetch(`/api/v1/documents/${id}`, {
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (!res.ok) {
+        toast.error('Could not load document details.')
+        return
+      }
+      setSelectedDoc((await res.json()) as UploadedDoc)
+    } catch {
+      toast.error('Network error while reading document details.')
+    }
   }
 
   const handleDownload = async (doc: UploadedDoc) => {
-    const res = await apiFetch(`/api/v1/documents/${doc.id}/download`, {
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (!res.ok) {
-      toast.error('Could not download file.')
-      return
+    try {
+      const res = await apiFetch(`/api/v1/documents/${doc.id}/download`, {
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (!res.ok) {
+        toast.error('Could not download file.')
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = doc.original_filename
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Network error while downloading file.')
     }
-    const blob = await res.blob()
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = doc.original_filename
-    link.click()
-    URL.revokeObjectURL(url)
   }
 
   const confirmDelete = async () => {
     if (!deleteTarget) return
-    const res = await apiFetch(`/api/v1/documents/${deleteTarget.id}`, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) {
-      if (selectedDoc?.id === deleteTarget.id) setSelectedDoc(null)
-      await queryClient.invalidateQueries({ queryKey: ['uploaded-documents', user.id] })
-      toast.success('Document deleted.')
-    } else {
-      toast.error('Could not delete document.')
+    try {
+      const res = await apiFetch(`/api/v1/documents/${deleteTarget.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (res.ok) {
+        if (selectedDoc?.id === deleteTarget.id) setSelectedDoc(null)
+        await queryClient.invalidateQueries({ queryKey: ['uploaded-documents', user.id] })
+        toast.success('Document deleted.')
+      } else {
+        toast.error('Could not delete document.')
+      }
+    } catch {
+      toast.error('Network error while deleting document.')
+    } finally {
+      setDeleteTarget(null)
     }
-    setDeleteTarget(null)
   }
 
   return (

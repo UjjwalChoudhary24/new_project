@@ -104,6 +104,7 @@ export function ApplicationsPage() {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
+      if (!res.ok) throw new Error('Unable to load application analytics.')
       return (await res.json()) as AnalyticsData
     },
     enabled: Boolean(user && accessToken),
@@ -116,6 +117,7 @@ export function ApplicationsPage() {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
+      if (!res.ok) throw new Error('Unable to load rejection patterns.')
       return (await res.json()) as PatternData
     },
     enabled: Boolean(user && accessToken),
@@ -169,26 +171,32 @@ export function ApplicationsPage() {
       } else {
         toast.error('Could not add application.')
       }
+    } catch {
+      toast.error('Network error while adding application.')
     } finally {
       setBusy(false)
     }
   }
 
   const handleStatusChange = async (id: string, nextStatus: string) => {
-    const res = await apiFetch(`/api/v1/applications/${id}`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ status: nextStatus }),
-    })
-    if (res.ok) {
-      await invalidateAll()
-      toast.success(`Moved to ${nextStatus}.`)
-    } else {
-      toast.error('Could not update status.')
+    try {
+      const res = await apiFetch(`/api/v1/applications/${id}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ status: nextStatus }),
+      })
+      if (res.ok) {
+        await invalidateAll()
+        toast.success(`Moved to ${nextStatus}.`)
+      } else {
+        toast.error('Could not update status.')
+      }
+    } catch {
+      toast.error('Network error while updating status.')
     }
   }
 
@@ -207,6 +215,8 @@ export function ApplicationsPage() {
       } else {
         toast.error('Could not delete application.')
       }
+    } catch {
+      toast.error('Network error while deleting application.')
     } finally {
       setBusy(false)
       setDeleteTarget(null)

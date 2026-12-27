@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageSquarePlus, Save, ShieldAlert, Sparkles, Star } from 'lucide-react'
@@ -95,15 +95,20 @@ export function MatchAIRecruiterPage() {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
-      const data = (await res.json()) as JobReqData
-      setMandText((data.mandatory_skills ?? []).join(', '))
-      setPrefText((data.preferred_skills ?? []).join(', '))
-      setMinYears(data.min_years_experience ? String(data.min_years_experience) : '')
-      setWorkMode(data.work_mode ?? '')
-      return data
+      if (!res.ok) throw new Error('Unable to load job requirements.')
+      return (await res.json()) as JobReqData
     },
     enabled: Boolean(accessToken && activeJobId),
   })
+
+  // Sync requirement fields cleanly when switching jobs (even on cached React Query hits)
+  useEffect(() => {
+    if (!jobReq) return
+    setMandText((jobReq.mandatory_skills ?? []).join(', '))
+    setPrefText((jobReq.preferred_skills ?? []).join(', '))
+    setMinYears(jobReq.min_years_experience ? String(jobReq.min_years_experience) : '')
+    setWorkMode(jobReq.work_mode ?? '')
+  }, [activeJobId, jobReq])
 
   const { data: matches, isLoading: matchesLoading } = useQuery({
     queryKey: ['matchai-rec-matches', activeJobId],
@@ -132,24 +137,30 @@ export function MatchAIRecruiterPage() {
   const saveRequirements = async (e: FormEvent) => {
     e.preventDefault()
     if (!activeJobId) return
-    const res = await apiFetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/requirements`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        mandatory_skills: mandText.split(',').map((s) => s.trim()).filter(Boolean),
-        preferred_skills: prefText.split(',').map((s) => s.trim()).filter(Boolean),
-        min_years_experience: minYears ? Number(minYears) : null,
-        work_mode: workMode || null,
-      }),
-    })
-    if (res.ok) {
-      await qc.invalidateQueries({ queryKey: ['matchai-job-req', activeJobId] })
-      await qc.invalidateQueries({ queryKey: ['matchai-rec-matches', activeJobId] })
-      setMsg({ tone: 'ok', text: 'Requirements saved and candidate matches refreshed.' })
+    try {
+      const res = await apiFetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/requirements`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          mandatory_skills: mandText.split(',').map((s) => s.trim()).filter(Boolean),
+          preferred_skills: prefText.split(',').map((s) => s.trim()).filter(Boolean),
+          min_years_experience: minYears ? Number(minYears) : null,
+          work_mode: workMode || null,
+        }),
+      })
+      if (res.ok) {
+        await qc.invalidateQueries({ queryKey: ['matchai-job-req', activeJobId] })
+        await qc.invalidateQueries({ queryKey: ['matchai-rec-matches', activeJobId] })
+        setMsg({ tone: 'ok', text: 'Requirements saved and candidate matches refreshed.' })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not save requirements.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while saving requirements.' })
     }
   }
 
@@ -157,18 +168,24 @@ export function MatchAIRecruiterPage() {
     matchId: string,
     body: { is_shortlisted?: boolean; invitation_status?: string },
   ) => {
-    const res = await apiFetch(`/api/v1/matchai/recruiter/matches/${matchId}/action`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify(body),
-    })
-    if (res.ok) {
-      await qc.invalidateQueries({ queryKey: ['matchai-rec-matches', activeJobId] })
-      setMsg({ tone: 'ok', text: 'Candidate action updated.' })
+    try {
+      const res = await apiFetch(`/api/v1/matchai/recruiter/matches/${matchId}/action`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(body),
+      })
+      if (res.ok) {
+        await qc.invalidateQueries({ queryKey: ['matchai-rec-matches', activeJobId] })
+        setMsg({ tone: 'ok', text: 'Candidate action updated.' })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not update candidate action.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while updating candidate action.' })
     }
   }
 
@@ -176,37 +193,41 @@ export function MatchAIRecruiterPage() {
     e.preventDefault()
     if (!fbTarget || !activeJobId) return
     setMsg(null)
-    const res = await apiFetch('/api/v1/matchai/recruiter/feedback', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        recruiter_job_id: activeJobId,
-        candidate_user_id: fbTarget.candidate_user_id,
-        target_requirement: fbReq.trim(),
-        category: fbCategory,
-        explanation: fbExplanation.trim(),
-        suggested_improvement: fbSuggestion.trim() || null,
-        confidential_internal_note: fbPrivateNote.trim() || null,
-        shared_with_candidate: fbShare,
-        skill_name: fbReq.trim(),
-      }),
-    })
-    const payload = await res.json()
-    if (!res.ok) {
-      setMsg({ tone: 'err', text: payload?.error?.message || 'Feedback rejected.' })
-      return
+    try {
+      const res = await apiFetch('/api/v1/matchai/recruiter/feedback', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          recruiter_job_id: activeJobId,
+          candidate_user_id: fbTarget.candidate_user_id,
+          target_requirement: fbReq.trim(),
+          category: fbCategory,
+          explanation: fbExplanation.trim(),
+          suggested_improvement: fbSuggestion.trim() || null,
+          confidential_internal_note: fbPrivateNote.trim() || null,
+          shared_with_candidate: fbShare,
+          skill_name: fbReq.trim(),
+        }),
+      })
+      const payload = await res.json()
+      if (!res.ok) {
+        setMsg({ tone: 'err', text: payload?.error?.message || 'Feedback rejected.' })
+        return
+      }
+      setFbTarget(null)
+      setFbReq('')
+      setFbExplanation('')
+      setFbSuggestion('')
+      setFbPrivateNote('')
+      await qc.invalidateQueries({ queryKey: ['matchai-rec-feedback'] })
+      setMsg({ tone: 'ok', text: 'Structured job-related feedback saved.' })
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while saving feedback.' })
     }
-    setFbTarget(null)
-    setFbReq('')
-    setFbExplanation('')
-    setFbSuggestion('')
-    setFbPrivateNote('')
-    await qc.invalidateQueries({ queryKey: ['matchai-rec-feedback'] })
-    setMsg({ tone: 'ok', text: 'Structured job-related feedback saved.' })
   }
 
   return (

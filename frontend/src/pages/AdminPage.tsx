@@ -17,7 +17,15 @@ import { SystemStatusCard } from '@/components/common/SystemStatusCard'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
-import { ConfirmDialog } from '@/components/ui/Dialog'
+import {
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/Dialog'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
 
@@ -204,6 +212,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
+      if (!res.ok) throw new Error('Unable to load development progress.')
       return (await res.json()) as DevProgressResp
     },
     enabled: isAdmin && tab === 'development',
@@ -264,48 +273,62 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const handleSuspendSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!suspendTarget || suspendReason.trim().length < 3) return
-    const res = await apiFetch(`/api/v1/admin/users/${suspendTarget.id}/suspend`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ reason: suspendReason.trim() }),
-    })
-    const body = await res.json()
-    if (!res.ok) {
-      setFeedback({ tone: 'err', text: body?.error?.message || 'Suspend failed.' })
-      return
+    try {
+      const res = await apiFetch(`/api/v1/admin/users/${suspendTarget.id}/suspend`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ reason: suspendReason.trim() }),
+      })
+      const body = await res.json()
+      if (!res.ok) {
+        setFeedback({ tone: 'err', text: body?.error?.message || 'Suspend failed.' })
+        return
+      }
+      const email = suspendTarget.email
+      setSuspendTarget(null)
+      setSuspendReason('Policy violation / review')
+      await refreshAll()
+      setFeedback({ tone: 'ok', text: `Suspended ${email} and revoked active sessions.` })
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while suspending account.' })
     }
-    const email = suspendTarget.email
-    setSuspendTarget(null)
-    setSuspendReason('Policy violation / review')
-    await refreshAll()
-    setFeedback({ tone: 'ok', text: `Suspended ${email} and revoked active sessions.` })
   }
 
   const handleReactivate = async (u: AdminUserRow) => {
-    const res = await apiFetch(`/api/v1/admin/users/${u.id}/reactivate`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (!res.ok) {
-      setFeedback({ tone: 'err', text: 'Reactivation failed.' })
-      return
+    try {
+      const res = await apiFetch(`/api/v1/admin/users/${u.id}/reactivate`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (!res.ok) {
+        setFeedback({ tone: 'err', text: 'Reactivation failed.' })
+        return
+      }
+      await refreshAll()
+      setFeedback({ tone: 'ok', text: `Reactivated ${u.email}.` })
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while reactivating account.' })
     }
-    await refreshAll()
-    setFeedback({ tone: 'ok', text: `Reactivated ${u.email}.` })
   }
 
   const handleToggleCompany = async (c: AdminCompanyRow) => {
-    const res = await apiFetch(`/api/v1/admin/companies/${c.id}/verify`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ is_verified: !c.is_verified }),
-    })
-    if (res.ok) {
+    try {
+      const res = await apiFetch(`/api/v1/admin/companies/${c.id}/verify`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ is_verified: !c.is_verified }),
+      })
+      if (!res.ok) {
+        setFeedback({ tone: 'err', text: `Unable to update verification for ${c.name}.` })
+        return
+      }
       await refreshAll()
       setFeedback({ tone: 'ok', text: `Updated verification status for ${c.name}.` })
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while updating company status.' })
     }
   }
 
@@ -350,16 +373,23 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const confirmDeleteJob = async () => {
     if (!deleteJobTarget) return
     const j = deleteJobTarget
-    const res = await apiFetch(`/api/v1/admin/jobs/${j.id}`, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) {
-      await refreshAll()
-      setFeedback({ tone: 'ok', text: `Deleted job listing '${j.title}'.` })
+    try {
+      const res = await apiFetch(`/api/v1/admin/jobs/${j.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (res.ok) {
+        await refreshAll()
+        setFeedback({ tone: 'ok', text: `Deleted job listing '${j.title}'.` })
+      } else {
+        setFeedback({ tone: 'err', text: `Could not delete job listing '${j.title}'.` })
+      }
+    } catch {
+      setFeedback({ tone: 'err', text: 'Network error while deleting job listing.' })
+    } finally {
+      setDeleteJobTarget(null)
     }
-    setDeleteJobTarget(null)
   }
 
   const TABS: Array<{ key: AdminTab; label: string }> = [
@@ -631,50 +661,42 @@ export function AdminPage({ section }: { section?: AdminTab }) {
         </Card>
       )}
 
-      {suspendTarget && (
-        <div
-          data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-[1px] sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Suspend user account"
-        >
-          <Card className="w-full max-w-md shadow-xl">
-            <CardHeader>
-              <CardTitle>Suspend Account</CardTitle>
-              <CardDescription className="break-all">
-                Suspending {suspendTarget.email} will immediately revoke all active sessions.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={(e) => void handleSuspendSubmit(e)} className="space-y-3">
-                <div className="space-y-1.5">
-                  <label htmlFor="suspend-reason" className="text-xs font-medium text-ink">
-                    Reason for suspension
-                  </label>
-                  <input
-                    id="suspend-reason"
-                    required
-                    minLength={3}
-                    maxLength={255}
-                    value={suspendReason}
-                    onChange={(e) => setSuspendReason(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink outline-none focus:border-brand sm:h-9"
-                  />
-                </div>
-                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                  <Button variant="secondary" size="sm" onClick={() => setSuspendTarget(null)}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" variant="danger" size="sm">
-                    Confirm Suspend
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <Dialog open={suspendTarget !== null} onOpenChange={(open) => !open && setSuspendTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Suspend Account</DialogTitle>
+            <DialogDescription className="break-all">
+              {suspendTarget
+                ? `Suspending ${suspendTarget.email} will immediately revoke all active sessions.`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(e) => void handleSuspendSubmit(e)} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="suspend-reason" className="text-[13px] font-semibold text-ink">
+                Reason for suspension
+              </label>
+              <input
+                id="suspend-reason"
+                required
+                minLength={3}
+                maxLength={255}
+                value={suspendReason}
+                onChange={(e) => setSuspendReason(e.target.value)}
+                className="min-h-[44px] w-full rounded-clay-sm border border-edge bg-surface px-4 text-sm text-ink shadow-clay-pressed"
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="secondary" size="sm" onClick={() => setSuspendTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="danger" size="sm">
+                Confirm Suspend
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {tab === 'companies' && (
         <Card>

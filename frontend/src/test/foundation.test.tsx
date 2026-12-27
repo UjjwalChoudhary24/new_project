@@ -26,13 +26,28 @@ describe('HireProof AI Foundation UI', () => {
     vi.restoreAllMocks()
   })
 
-  it('toggles between light and dark themes and persists selection', () => {
+  it('cycles through light, dark, and night themes and persists selection', () => {
     renderWithProviders(<ThemeToggle />)
-    const button = screen.getByRole('button', { name: /switch to dark mode/i })
-    fireEvent.click(button)
+    const toDark = screen.getByRole('button', { name: /switch to dark mode/i })
+    fireEvent.click(toDark)
 
     expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(document.documentElement.classList.contains('night')).toBe(false)
     expect(window.localStorage.getItem('hireproof-theme')).toBe('dark')
+
+    const toNight = screen.getByRole('button', { name: /switch to night mode/i })
+    fireEvent.click(toNight)
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(document.documentElement.classList.contains('night')).toBe(true)
+    expect(window.localStorage.getItem('hireproof-theme')).toBe('night')
+
+    const toLight = screen.getByRole('button', { name: /switch to light mode/i })
+    fireEvent.click(toLight)
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    expect(document.documentElement.classList.contains('night')).toBe(false)
+    expect(window.localStorage.getItem('hireproof-theme')).toBe('light')
   })
 
   it('displays live backend readiness data when API responds', async () => {

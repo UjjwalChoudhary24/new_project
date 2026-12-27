@@ -127,101 +127,131 @@ export function MatchAICandidatePage({
   })
 
   const rateRec = async (matchId: string, helpful: boolean) => {
-    const res = await apiFetch(`/api/v1/matchai/candidate/recommendations/${matchId}/feedback`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ helpful }),
-    })
-    if (res.ok) {
-      setMsg({ tone: 'ok', text: 'Thanks — recommendation feedback recorded.' })
+    try {
+      const res = await apiFetch(`/api/v1/matchai/candidate/recommendations/${matchId}/feedback`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ helpful }),
+      })
+      if (res.ok) {
+        setMsg({ tone: 'ok', text: 'Thanks — recommendation feedback recorded.' })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not save recommendation feedback.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while saving feedback.' })
     }
   }
 
   const updateStatus = async (fbId: string, statusVal: string) => {
-    const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/status`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ candidate_status: statusVal }),
-    })
-    if (res.ok) {
-      await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
-      setMsg({ tone: 'ok', text: `Updated status to ${statusVal.replace(/_/g, ' ')}.` })
+    try {
+      const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/status`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ candidate_status: statusVal }),
+      })
+      if (res.ok) {
+        await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
+        setMsg({ tone: 'ok', text: `Updated status to ${statusVal.replace(/_/g, ' ')}.` })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not update status.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while updating status.' })
     }
   }
 
   const decideGap = async (gapId: string, decision: 'accepted' | 'dismissed') => {
-    const res = await apiFetch(`/api/v1/matchai/candidate/skill-gaps/${gapId}/decide`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ decision }),
-    })
-    if (res.ok) {
-      await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
-      await qc.invalidateQueries({ queryKey: ['roadmaps'] })
-      setMsg({
-        tone: 'ok',
-        text:
-          decision === 'accepted'
-            ? 'Added skill gap directly to your Career Roadmap!'
-            : 'Recommendation dismissed.',
+    try {
+      const res = await apiFetch(`/api/v1/matchai/candidate/skill-gaps/${gapId}/decide`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ decision }),
       })
+      if (res.ok) {
+        await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
+        await qc.invalidateQueries({ queryKey: ['roadmaps'] })
+        setMsg({
+          tone: 'ok',
+          text:
+            decision === 'accepted'
+              ? 'Added skill gap directly to your Career Roadmap!'
+              : 'Recommendation dismissed.',
+        })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not update skill gap decision.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while saving decision.' })
     }
   }
 
   const handleSubmitEvidence = async (e: FormEvent, fbId: string, gapId?: string) => {
     e.preventDefault()
-    const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/evidence`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        skill_gap_id: gapId || null,
-        evidence_title: evTitle.trim(),
-        evidence_url: evUrl.trim() || null,
-        description: evDesc.trim(),
-      }),
-    })
-    if (res.ok) {
-      setEvidenceFor(null)
-      setEvTitle('')
-      setEvUrl('')
-      setEvDesc('')
-      await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
-      setMsg({
-        tone: 'ok',
-        text: 'Evidence submitted for review (not automatically marked verified).',
+    try {
+      const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/evidence`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          skill_gap_id: gapId || null,
+          evidence_title: evTitle.trim(),
+          evidence_url: evUrl.trim() || null,
+          description: evDesc.trim(),
+        }),
       })
+      if (res.ok) {
+        setEvidenceFor(null)
+        setEvTitle('')
+        setEvUrl('')
+        setEvDesc('')
+        await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
+        setMsg({
+          tone: 'ok',
+          text: 'Evidence submitted for review (not automatically marked verified).',
+        })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not submit evidence.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while submitting evidence.' })
     }
   }
 
   const reportFeedback = async (fbId: string) => {
-    const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/report`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ reason: 'Flagged by candidate for review' }),
-    })
-    if (res.ok) {
-      await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
-      setMsg({ tone: 'ok', text: 'Feedback reported for admin review.' })
+    try {
+      const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/report`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ reason: 'Flagged by candidate for review' }),
+      })
+      if (res.ok) {
+        await qc.invalidateQueries({ queryKey: ['matchai-cand-feedback'] })
+        setMsg({ tone: 'ok', text: 'Feedback reported for admin review.' })
+      } else {
+        setMsg({ tone: 'err', text: 'Could not report feedback.' })
+      }
+    } catch {
+      setMsg({ tone: 'err', text: 'Network error while reporting feedback.' })
     }
   }
 

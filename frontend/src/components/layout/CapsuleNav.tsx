@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUp, Grid2x2, LogOut, Moon, Search, Sun, type LucideIcon } from 'lucide-react'
+import { ArrowUp, Grid2x2, LogOut, Moon, MoonStar, Search, Sun, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { NavGroup, NavItem } from '@/config/navigation'
 import { useAuth } from '@/context/AuthContext'
-import { useTheme } from '@/context/ThemeContext'
+import { getNextTheme, useTheme } from '@/context/ThemeContext'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/Dialog'
@@ -52,7 +52,8 @@ export function CapsuleNav({
   label = 'Primary navigation',
 }: CapsuleNavProps) {
   const { user, logout } = useAuth()
-  const { theme, toggleTheme } = useTheme()
+  const { theme, toggleTheme, setPreference } = useTheme()
+  const nextTheme = getNextTheme(theme)
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { scrollToTop } = useSmoothScroll()
@@ -89,7 +90,7 @@ export function CapsuleNav({
           aria-label={label}
           className={cn(
             'capsule-surface pointer-events-auto flex max-w-full items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5',
-            'dark:border-white/12 dark:bg-surface',
+            'dark:border-white/[0.12] dark:bg-surface',
           )}
         >
           {/* Brand home mark */}
@@ -158,15 +159,13 @@ export function CapsuleNav({
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            aria-label={`Switch to ${nextTheme} mode`}
+            title={`Current: ${theme} · Switch to ${nextTheme} mode`}
             className="hidden h-[42px] w-[42px] shrink-0 items-center justify-center rounded-pill text-ink-muted transition-colors duration-150 hover:bg-subtle hover:text-ink active:scale-95 sm:inline-flex"
           >
-            {theme === 'light' ? (
-              <Moon className="h-[17px] w-[17px]" aria-hidden="true" />
-            ) : (
-              <Sun className="h-[17px] w-[17px]" aria-hidden="true" />
-            )}
+            {theme === 'light' && <Moon className="h-[17px] w-[17px]" aria-hidden="true" />}
+            {theme === 'dark' && <MoonStar className="h-[17px] w-[17px]" aria-hidden="true" />}
+            {theme === 'night' && <Sun className="h-[17px] w-[17px]" aria-hidden="true" />}
           </button>
 
           <button
@@ -216,25 +215,26 @@ export function CapsuleNav({
                   Ctrl K
                 </kbd>
               </button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={toggleTheme}
-                aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-                className="shrink-0"
-              >
-                {theme === 'light' ? (
-                  <>
-                    <Moon className="h-4 w-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">Dark</span>
-                  </>
-                ) : (
-                  <>
-                    <Sun className="h-4 w-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">Light</span>
-                  </>
-                )}
-              </Button>
+              <div role="group" aria-label="Theme mode" className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-line bg-canvas/70 p-1">
+                {(['light', 'dark', 'night'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={theme === m}
+                    aria-label={`${m} mode`}
+                    title={`${m[0].toUpperCase()}${m.slice(1)} mode`}
+                    onClick={() => setPreference(m)}
+                    className={cn(
+                      'inline-flex h-9 w-9 items-center justify-center rounded-pill transition-colors',
+                      theme === m ? 'bg-clay-lavender text-clay-ink shadow-clay-raised' : 'text-ink-muted hover:text-ink',
+                    )}
+                  >
+                    {m === 'light' && <Sun className="h-4 w-4" aria-hidden="true" />}
+                    {m === 'dark' && <Moon className="h-4 w-4" aria-hidden="true" />}
+                    {m === 'night' && <MoonStar className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {groups && groups.length > 0 ? (

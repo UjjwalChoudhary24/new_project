@@ -1,13 +1,26 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, FileSearch, Sparkles, Trash2 } from 'lucide-react'
+import { AlertCircle, Sparkles, Trash2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ConfirmDialog,
+  EmptyState,
+  Input,
+  ScoreRing,
+  Select,
+  Skeleton,
+  Textarea,
+  useToast,
+} from '@/components/ui'
 
 interface DocOption {
   id: string
@@ -35,6 +48,7 @@ interface AnalysisReport {
 export function ResumeAnalyzerPage() {
   const { user, accessToken, isLoading: authLoading } = useAuth()
   const queryClient = useQueryClient()
+  const toast = useToast()
 
   const [documentId, setDocumentId] = useState('')
   const [jobTitle, setJobTitle] = useState('')
@@ -42,6 +56,7 @@ export function ResumeAnalyzerPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<AnalysisReport | null>(null)
 
   const { data: docs } = useQuery({
     queryKey: ['uploaded-documents', user?.id],
@@ -69,26 +84,19 @@ export function ResumeAnalyzerPage() {
     enabled: Boolean(user && accessToken),
   })
 
-  if (authLoading) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (authLoading) return <Skeleton className="h-44 w-full rounded-clay-md" />
 
   if (!user || !accessToken) {
     return (
-      <Card className="border-dashed">
-        <CardContent className="flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <FileSearch className="h-5 w-5" />
-            </div>
-            <h1 className="text-base font-semibold text-ink">Sign in to analyze your resume</h1>
-            <p className="text-sm text-ink-muted">
-              Get an honest OpportuneX Compatibility Estimate with sub-score breakdowns and priority fixes.
-            </p>
-          </div>
+      <EmptyState
+        title="Sign in to analyze your resume"
+        description="Get an honest compatibility estimate with clear sub-score breakdowns and priority fixes."
+        action={
           <Link to="/login">
-            <Button size="sm">Sign In</Button>
+            <Button size="sm">Sign in</Button>
           </Link>
-        </CardContent>
-      </Card>
+        }
+      />
     )
   }
 
@@ -118,83 +126,105 @@ export function ResumeAnalyzerPage() {
       if (!res.ok) throw new Error(payload?.error?.message || 'Resume analysis failed.')
       setActiveId(payload.id)
       await queryClient.invalidateQueries({ queryKey: ['resume-analyses', user.id] })
+      toast.success('Resume compatibility estimate ready.')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Analysis failed.')
+      const msg = err instanceof Error ? err.message : 'Analysis failed.'
+      setError(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleDelete = async (id: string) => {
-    const res = await apiFetch(`/api/v1/analyses/${id}`, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) {
-      if (activeId === id) setActiveId(null)
-      await queryClient.invalidateQueries({ queryKey: ['resume-analyses', user.id] })
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    try {
+      const res = await apiFetch(`/api/v1/analyses/${deleteTarget.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (res.ok) {
+        if (activeId === deleteTarget.id) setActiveId(null)
+        await queryClient.invalidateQueries({ queryKey: ['resume-analyses', user.id] })
+        toast.success('Analysis deleted.')
+      } else {
+        toast.error('Could not delete analysis.')
+      }
+    } catch {
+      toast.error('Network error while deleting analysis.')
+    } finally {
+      setDeleteTarget(null)
     }
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink">AI Resume Analyzer</h1>
-        <p className="text-sm text-ink-muted">
-          Compare a parsed resume against a job description to get a transparent OpportuneX
-          Compatibility Estimate — never claiming to be a company&apos;s internal ATS score.
+      <div className="space-y-1">
+        <h1 className="font-display text-[31px] leading-tight text-ink">Resume analyzer</h1>
+        <p className="max-w-[65ch] text-base text-ink-muted">
+          Compare a parsed resume against a job description for an honest compatibility estimate —
+          never claiming to be an employer&apos;s internal ATS score.
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-status-err/30 bg-status-errSoft p-3.5 text-xs text-status-err">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-clay-sm border border-status-err/40 bg-status-errSoft p-3.5 text-sm font-medium text-status-err"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle>Run Compatibility Estimate</CardTitle>
+          <CardTitle>Run compatibility estimate</CardTitle>
           <CardDescription>
-            Upload a resume on the <Link to="/candidate/documents" className="text-brand underline">Documents</Link> page first.
+            Upload a resume on the{' '}
+            <Link to="/candidate/documents" className="font-bold text-brand hover:underline">
+              Documents
+            </Link>{' '}
+            page first.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleAnalyze} className="space-y-3">
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              <select
+          <form onSubmit={(e) => void handleAnalyze(e)} className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Select
+                label="Parsed resume"
                 required
                 value={documentId}
                 onChange={(e) => setDocumentId(e.target.value)}
-                className="h-9 rounded-lg border border-line bg-canvas px-3 text-xs"
               >
-                <option value="">Select a parsed resume…</option>
+                <option value="">Select a parsed resume...</option>
                 {parsedDocs.map((d) => (
-                  <option key={d.id} value={d.id}>{d.original_filename}</option>
+                  <option key={d.id} value={d.id}>
+                    {d.original_filename}
+                  </option>
                 ))}
-              </select>
-              <input
+              </Select>
+              <Input
+                label="Target job title"
                 required
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
-                placeholder="Target Job Title"
-                className="h-9 rounded-lg border border-line bg-canvas px-3 text-sm"
+                placeholder="Backend Engineer"
               />
             </div>
-            <textarea
+            <Textarea
+              label="Target job description"
               required
               minLength={20}
               rows={4}
               value={jobDesc}
               onChange={(e) => setJobDesc(e.target.value)}
-              placeholder="Paste the full target job description here (at least 20 characters)…"
-              className="w-full rounded-lg border border-line bg-canvas p-3 text-sm"
+              placeholder="Paste the full job description here (at least 20 characters)..."
             />
-            <Button type="submit" size="sm" disabled={submitting}>
-              <Sparkles className="h-3.5 w-3.5" />
-              {submitting ? 'Analyzing resume…' : 'Analyze Resume'}
+            <Button type="submit" loading={submitting}>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              {submitting ? 'Analyzing resume...' : 'Analyze resume'}
             </Button>
           </form>
         </CardContent>
@@ -202,25 +232,40 @@ export function ResumeAnalyzerPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <CardHeader><CardTitle>Analysis History</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>History</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-2">
-            {isLoading && <Skeleton className="h-20 w-full rounded-lg" />}
+            {isLoading && <Skeleton className="h-20 w-full rounded-clay-sm" />}
             {analyses && analyses.length === 0 && (
-              <p className="text-xs text-ink-muted">No analyses run yet.</p>
+              <EmptyState title="No analyses yet" />
             )}
             {analyses?.map((a) => (
               <div
                 key={a.id}
-                className={`flex items-center justify-between gap-2 rounded-lg border p-3 text-xs ${
-                  selected?.id === a.id ? 'border-brand bg-brand-soft/40' : 'border-line bg-canvas'
+                className={`flex items-center justify-between gap-2 rounded-clay-sm border p-3 ${
+                  selected?.id === a.id
+                    ? 'border-brand bg-brand-soft/50'
+                    : 'border-line bg-canvas/55'
                 }`}
               >
-                <button type="button" onClick={() => setActiveId(a.id)} className="min-w-0 flex-1 text-left">
-                  <p className="truncate font-semibold text-ink">{a.job_title}</p>
-                  <p className="text-ink-muted tabular-nums">Estimate: {a.compatibility_score}/100</p>
+                <button
+                  type="button"
+                  onClick={() => setActiveId(a.id)}
+                  className="min-w-0 flex-1 text-left focus-visible:outline-none"
+                >
+                  <p className="truncate text-sm font-bold text-ink">{a.job_title}</p>
+                  <p className="tabular-nums text-[13px] text-ink-muted">
+                    Estimate: {a.compatibility_score}/100
+                  </p>
                 </button>
-                <button type="button" onClick={() => void handleDelete(a.id)} className="text-ink-faint hover:text-status-err">
-                  <Trash2 className="h-3.5 w-3.5" />
+                <button
+                  type="button"
+                  aria-label={`Delete ${a.job_title} analysis`}
+                  onClick={() => setDeleteTarget(a)}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-clay-sm text-ink-muted hover:bg-status-errSoft hover:text-status-err"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -228,59 +273,93 @@ export function ResumeAnalyzerPage() {
         </Card>
 
         <div className="lg:col-span-2">
-          {selected && (
+          {!selected ? (
+            <EmptyState
+              title="Select an analysis to view details"
+              description="Sub-scores, matching skills, and priority fixes appear here."
+            />
+          ) : (
             <Card>
-              <CardHeader>
-                <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
-                  <div className="min-w-0">
-                    <CardTitle className="text-base">{selected.job_title}</CardTitle>
-                    <CardDescription>{selected.score_disclaimer}</CardDescription>
-                  </div>
-                  <div className="shrink-0 rounded-xl bg-brand-soft px-3.5 py-2 text-center">
-                    <p className="text-[13px] font-medium uppercase text-brand">Estimate</p>
-                    <p className="text-2xl font-bold text-brand tabular-nums">
-                      {selected.compatibility_score}
-                    </p>
-                  </div>
+              <CardHeader className="flex-col items-start justify-between gap-4 space-y-0 sm:flex-row sm:items-center">
+                <div className="min-w-0 space-y-1">
+                  <CardTitle className="font-display text-[22px]">{selected.job_title}</CardTitle>
+                  <CardDescription>{selected.score_disclaimer}</CardDescription>
                 </div>
+                <ScoreRing
+                  value={selected.compatibility_score}
+                  size={96}
+                  stroke={12}
+                  tone={selected.compatibility_score >= 75 ? 'ok' : 'brand'}
+                  label="Estimate"
+                />
               </CardHeader>
-              <CardContent className="space-y-4 text-xs">
-                <div className="grid gap-2.5 sm:grid-cols-2">
+              <CardContent className="space-y-5">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {Object.entries(selected.sub_scores).map(([key, val]) => (
-                    <div key={key} className="space-y-1">
-                      <div className="flex justify-between">
+                    <div key={key} className="space-y-1.5">
+                      <div className="flex justify-between text-[14px]">
                         <span className="capitalize text-ink-muted">{key.replace(/_/g, ' ')}</span>
-                        <span className="font-semibold text-ink tabular-nums">{val}%</span>
+                        <span className="font-bold text-ink tabular-nums">{val}%</span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${val}%` }} />
+                      <div className="h-2.5 w-full overflow-hidden rounded-pill bg-clay-raw shadow-clay-pressed">
+                        <div
+                          className="h-full rounded-pill bg-brand transition-all duration-300"
+                          style={{ width: `${val}%` }}
+                        />
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="w-full font-semibold text-ink">Matching Skills</span>
-                  {selected.matching_skills.map((s) => <Badge key={s} tone="ok">{s}</Badge>)}
+                <div className="space-y-2">
+                  <p className="text-sm font-bold text-ink">Matching skills</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selected.matching_skills.length === 0 ? (
+                      <span className="text-[14px] text-ink-muted">No matching skills detected.</span>
+                    ) : (
+                      selected.matching_skills.map((s) => (
+                        <Badge key={s} tone="ok">{s}</Badge>
+                      ))
+                    )}
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="w-full font-semibold text-status-err">Missing Mandatory Skills</span>
-                  {selected.missing_mandatory_skills.map((s) => <Badge key={s} tone="err">{s}</Badge>)}
+                <div className="space-y-2">
+                  <p className="text-sm font-bold text-status-err">Missing mandatory skills</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selected.missing_mandatory_skills.length === 0 ? (
+                      <span className="text-[14px] text-status-ok">No mandatory gaps found.</span>
+                    ) : (
+                      selected.missing_mandatory_skills.map((s) => (
+                        <Badge key={s} tone="err">{s}</Badge>
+                      ))
+                    )}
+                  </div>
                 </div>
 
                 {selected.recommendations.length > 0 && (
                   <div className="space-y-2">
-                    <span className="font-semibold text-ink">Priority Recommendations</span>
+                    <p className="text-sm font-bold text-ink">Priority recommendations</p>
                     {selected.recommendations.map((r, i) => (
-                      <div key={i} className="rounded-lg border border-line bg-canvas p-3">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-ink">{r.title}</span>
-                          <Badge tone={r.priority === 'high' ? 'err' : r.priority === 'medium' ? 'warn' : 'neutral'}>
+                      <div
+                        key={i}
+                        className="rounded-clay-sm border border-line bg-canvas/55 p-3.5"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-bold text-ink">{r.title}</span>
+                          <Badge
+                            tone={
+                              r.priority === 'high'
+                                ? 'err'
+                                : r.priority === 'medium'
+                                  ? 'warn'
+                                  : 'neutral'
+                            }
+                          >
                             {r.priority}
                           </Badge>
                         </div>
-                        <p className="mt-1 text-ink-muted">{r.detail}</p>
+                        <p className="mt-1 text-[14px] text-ink-muted">{r.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -290,6 +369,17 @@ export function ResumeAnalyzerPage() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Delete analysis?"
+        description={
+          deleteTarget ? `Remove the compatibility check for "${deleteTarget.job_title}"?` : ''
+        }
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+      />
     </div>
   )
 }

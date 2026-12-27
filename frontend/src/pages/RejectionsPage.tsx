@@ -116,19 +116,24 @@ export function RejectionsPage() {
 
   const confirmDelete = async () => {
     if (!deleteTarget) return
-    const res = await apiFetch(`/api/v1/rejections/${deleteTarget.id}`, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) {
-      if (activeId === deleteTarget.id) setActiveId(null)
-      await queryClient.invalidateQueries({ queryKey: ['rejection-analyses', user.id] })
-      toast.success('Analysis deleted.')
-    } else {
-      toast.error('Could not delete analysis.')
+    try {
+      const res = await apiFetch(`/api/v1/rejections/${deleteTarget.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (res.ok) {
+        if (activeId === deleteTarget.id) setActiveId(null)
+        await queryClient.invalidateQueries({ queryKey: ['rejection-analyses', user.id] })
+        toast.success('Analysis deleted.')
+      } else {
+        toast.error('Could not delete analysis.')
+      }
+    } catch {
+      toast.error('Network error while deleting analysis.')
+    } finally {
+      setDeleteTarget(null)
     }
-    setDeleteTarget(null)
   }
 
   return (

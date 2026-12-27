@@ -46,7 +46,7 @@ export async function apiFetch(path: string, init?: RequestInit): Promise<Respon
 }
 
 /**
- * Lightweight typed fetch wrapper for HireProof AI REST APIs.
+ * Lightweight typed fetch wrapper for OpportuneX REST APIs.
  * Automatically handles JSON parsing, credentials, headers, and backend error envelopes.
  */
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {

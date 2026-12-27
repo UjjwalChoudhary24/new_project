@@ -115,7 +115,7 @@ export function ClayPath({ steps, selectedId, onSelect, className }: ClayPathPro
                 ref={pathRef}
                 d={DESKTOP_PATH}
                 fill="none"
-                stroke="var(--bg-surface)"
+                stroke="rgb(var(--bg-surface))"
                 strokeWidth="34"
                 strokeLinecap="round"
               />
@@ -123,7 +123,7 @@ export function ClayPath({ steps, selectedId, onSelect, className }: ClayPathPro
               <path
                 d={DESKTOP_PATH}
                 fill="none"
-                stroke="var(--edge)"
+                stroke="rgb(var(--edge))"
                 strokeOpacity="0.28"
                 strokeWidth="3"
                 strokeDasharray="6 14"
