@@ -303,7 +303,7 @@ export function DocumentsPage() {
                 )}
 
                 {selectedDoc.extracted_text && (
-                  <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded-clay-sm border border-line bg-canvas/70 p-3 font-mono text-[13px] leading-relaxed text-ink">
+                  <pre data-lenis-prevent className="max-h-60 overflow-auto whitespace-pre-wrap rounded-clay-sm border border-line bg-canvas/70 p-3 font-mono text-[13px] leading-relaxed text-ink">
                     {selectedDoc.extracted_text}
                   </pre>
                 )}

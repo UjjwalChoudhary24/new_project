@@ -633,6 +633,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
 
       {suspendTarget && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-[1px] sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"

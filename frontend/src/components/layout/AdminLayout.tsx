@@ -12,7 +12,7 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-canvas text-ink" data-layout="admin">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
+      <header className="gpu-layer sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link to="/admin" className="flex min-w-0 items-center gap-2.5 text-ink">
@@ -31,7 +31,7 @@ export function AdminLayout() {
           <div className="flex shrink-0 items-center gap-2">
             <ApiStatusPill />
             {user && (
-              <span className="hidden max-w-[140px] truncate text-[13px] font-bold text-ink-muted sm:inline">
+              <span className="hidden max-w-[160px] truncate text-[13px] font-bold text-ink-muted sm:inline">
                 {user.full_name}
               </span>
             )}

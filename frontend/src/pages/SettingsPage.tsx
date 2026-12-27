@@ -4,6 +4,7 @@ import { Bell, Download, Monitor, Moon, Sun, Trash2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { apiFetch } from '@/lib/api'
+import { HeadlineFontPicker } from '@/components/layout/HeadlineFontPicker'
 import {
   Button,
   Card,
@@ -161,6 +162,19 @@ export function SettingsPage() {
               <p className="text-[13px] opacity-80">Match device</p>
             </div>
           </button>
+        </CardContent>
+      </Card>
+
+      {/* Headline font picker */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Headline font</CardTitle>
+          <CardDescription>
+            Choose the typeface used for page titles, greetings, and scores.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <HeadlineFontPicker className="justify-start" />
         </CardContent>
       </Card>
 

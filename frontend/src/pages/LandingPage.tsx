@@ -1,14 +1,23 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  ArrowUp,
   BadgeCheck,
   Briefcase,
   CheckCircle2,
+  Compass,
+  FlaskConical,
+  Home,
   Quote,
+  ShieldCheck,
+  Sparkles,
   Target,
   UserCircle,
 } from 'lucide-react'
+import { motion } from 'motion/react'
+import { HeadlineFontPicker } from '@/components/layout/HeadlineFontPicker'
+import { useSmoothScroll } from '@/components/layout/SmoothScrollProvider'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import {
   Badge,
@@ -29,6 +38,7 @@ import {
   type PathStep,
   type SkillClayState,
 } from '@/components/ui'
+import { cn } from '@/lib/utils'
 
 const SAMPLE_JOBS = [
   {
@@ -114,13 +124,59 @@ const FAQS = [
   },
 ]
 
+const PUBLIC_SECTIONS = [
+  { id: 'welcome', label: 'Welcome', icon: Home },
+  { id: 'try-it', label: 'Try it', icon: FlaskConical },
+  { id: 'how-it-works', label: 'Path', icon: Compass },
+  { id: 'honesty', label: 'Promise', icon: ShieldCheck },
+] as const
+
 export function LandingPage() {
+  const { scrollTo, scrollToTop } = useSmoothScroll()
   const [sampleJob, setSampleJob] = useState(SAMPLE_JOBS[0].id)
   const [jdText, setJdText] = useState(SAMPLE_JOBS[0].jd)
   const [provenDemo, setProvenDemo] = useState<Set<string>>(() => new Set(['python']))
   const [justFired, setJustFired] = useState<string | null>(null)
   const [selectedStepId, setSelectedStepId] = useState('prove')
   const [legalDialog, setLegalDialog] = useState<'privacy' | 'terms' | 'contact' | null>(null)
+  const [activeSection, setActiveSection] = useState<string>('welcome')
+  const [showTop, setShowTop] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(() => {
+        setShowTop(window.scrollY > 420)
+        ticking = false
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-28% 0px -48% 0px', threshold: [0.1, 0.35, 0.65] },
+    )
+    for (const s of PUBLIC_SECTIONS) {
+      const el = document.getElementById(s.id)
+      if (el) observer.observe(el)
+    }
+    return () => observer.disconnect()
+  }, [])
 
   const extracted = useMemo(() => {
     const lower = jdText.toLowerCase()
@@ -135,6 +191,8 @@ export function LandingPage() {
       return { name, key, state }
     })
   }, [jdText, provenDemo])
+
+  const verifiedCount = extracted.filter((s) => s.state === 'verified').length
 
   const toggleProve = (key: string) => {
     setProvenDemo((prev) => {
@@ -153,11 +211,11 @@ export function LandingPage() {
   const activeHowStep = HOW_STEPS.find((s) => s.id === selectedStepId) ?? HOW_STEPS[1]
 
   return (
-    <div className="min-h-[100dvh] bg-canvas text-ink">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-line/60 bg-canvas/90 backdrop-blur-md">
+    <div className="min-h-[100dvh] bg-transparent text-ink">
+      {/* Clean, lightweight GPU-composited header */}
+      <header className="gpu-layer sticky top-0 z-20 border-b border-line/60 bg-canvas/95">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 md:px-6">
-          <Link to="/" className="flex min-w-0 items-center gap-2 text-ink">
+          <Link to="/" className="flex min-w-0 items-center gap-2.5 text-ink">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm bg-clay-sun text-clay-ink shadow-clay-raised">
               <Target className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
             </span>
@@ -182,8 +240,8 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Welcome Hero — headline, sentence & button visible at 360×640 without scrolling */}
-      <section className="relative overflow-hidden pt-8 sm:pt-14">
+      {/* Welcome Hero — headline, sentence & CTA visible at 360×640 without scrolling */}
+      <section id="welcome" className="relative overflow-hidden pt-8 sm:pt-14">
         <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
           <Buddy face="hello" size="md" bob className="mb-4" />
           <h1 className="font-display text-[clamp(40px,7vw,74px)] leading-[1.06] tracking-tight text-ink">
@@ -199,11 +257,19 @@ export function LandingPage() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Button>
             </Link>
-            <a href="#try-it">
-              <Button variant="secondary" size="lg">
-                Try a sample job
-              </Button>
-            </a>
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => scrollTo('#try-it', { offset: -76 })}
+            >
+              Try a sample job
+            </Button>
+          </div>
+
+          {/* Preview headline font switcher */}
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <span className="text-[13px] font-bold text-ink-muted">Pick a headline font</span>
+            <HeadlineFontPicker compact />
           </div>
         </div>
         <Hills className="mt-8 sm:mt-12" />
@@ -223,7 +289,12 @@ export function LandingPage() {
                     Tap any skill piece to fire it with evidence and watch it turn glossy mint.
                   </p>
                 </div>
-                <Badge tone="warn">Sample data</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge tone="ok" className="tabular-nums">
+                    {verifiedCount}/{extracted.length} verified
+                  </Badge>
+                  <Badge tone="warn">Sample data</Badge>
+                </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -236,7 +307,7 @@ export function LandingPage() {
                       setSampleJob(job.id)
                       setJdText(job.jd)
                     }}
-                    className={`min-h-[40px] rounded-pill px-4 text-[14px] font-bold transition-all ${
+                    className={`min-h-[42px] rounded-pill px-4 text-[14px] font-extrabold transition-all duration-150 ${
                       sampleJob === job.id
                         ? 'bg-clay-lavender text-clay-ink shadow-clay-raised'
                         : 'border border-line bg-surface text-ink-muted hover:text-ink'
@@ -259,7 +330,7 @@ export function LandingPage() {
                   <p className="text-[13px] font-bold text-ink">
                     Skills found (click a piece to toggle proof)
                   </p>
-                  <div className="flex min-h-[120px] flex-wrap content-start gap-2.5 rounded-clay-sm border border-edge bg-canvas/55 p-4">
+                  <div className="flex min-h-[128px] flex-wrap content-start gap-2.5 rounded-clay-sm border border-edge bg-canvas/55 p-4">
                     {extracted.length === 0 ? (
                       <p className="text-[15px] text-ink-muted">
                         Mention skills like Python, SQL, FastAPI, Docker, or React.
@@ -283,7 +354,7 @@ export function LandingPage() {
         </section>
 
         {/* How it works — 4-stone ClayPath */}
-        <section className="space-y-5">
+        <section id="how-it-works" className="scroll-mt-20 space-y-5">
           <div className="text-center">
             <h2 className="font-display text-[clamp(28px,4vw,38px)] leading-tight text-ink">
               How it works
@@ -302,6 +373,7 @@ export function LandingPage() {
             description={activeHowStep.description}
             actionLabel={activeHowStep.actionLabel}
             href={activeHowStep.href}
+            state={activeHowStep.state}
           />
         </section>
 
@@ -355,7 +427,7 @@ export function LandingPage() {
         </section>
 
         {/* Honesty promise */}
-        <section className="space-y-5">
+        <section id="honesty" className="scroll-mt-20 space-y-5">
           <div>
             <h2 className="font-display text-[clamp(28px,4vw,38px)] leading-tight text-ink">
               Our honesty promise
@@ -427,7 +499,7 @@ export function LandingPage() {
         </Card>
       </main>
 
-      <footer className="border-t border-line/70 bg-surface/70">
+      <footer className="border-t border-line/70 bg-surface/75 pb-28">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-[14px] text-ink-muted sm:flex-row md:px-6">
           <p className="font-display font-bold text-ink">OpportuneX</p>
           <nav className="flex items-center gap-6" aria-label="Footer links">
@@ -443,6 +515,69 @@ export function LandingPage() {
           </nav>
         </div>
       </footer>
+
+      {/* Floating bottom capsule navigation dock for public landing */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2">
+        <nav
+          aria-label="Landing navigation"
+          className="capsule-surface pointer-events-auto flex max-w-full items-center gap-1 rounded-pill border border-line/80 bg-surface p-1.5 dark:border-white/12"
+        >
+          {PUBLIC_SECTIONS.map((sec) => {
+            const Icon = sec.icon
+            const active = activeSection === sec.id
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                aria-label={sec.label}
+                aria-current={active ? 'true' : undefined}
+                onClick={() => scrollTo(`#${sec.id}`, { offset: -72 })}
+                className={cn(
+                  'relative flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-pill px-2.5 text-[13px] font-extrabold transition-colors duration-150 sm:px-4 sm:text-[14px]',
+                  'active:scale-95',
+                  active ? 'text-clay-ink' : 'text-ink-muted hover:bg-subtle/80 hover:text-ink',
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="public-capsule-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-pill bg-clay-lavender shadow-clay-raised"
+                  />
+                )}
+                <Icon className="relative z-10 h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+                <span className={cn('relative z-10 whitespace-nowrap', active ? 'inline' : 'hidden sm:inline')}>
+                  {sec.label}
+                </span>
+              </button>
+            )
+          })}
+
+          <span aria-hidden="true" className="mx-0.5 h-6 w-px shrink-0 bg-line/90" />
+
+          <Link
+            to="/register"
+            aria-label="Start my journey"
+            className="flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-pill bg-clay-sun px-3.5 text-[13px] font-extrabold text-clay-ink shadow-clay-raised transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 sm:px-4 sm:text-[14px]"
+          >
+            <Sparkles className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Start</span>
+          </Link>
+        </nav>
+
+        {showTop && (
+          <button
+            type="button"
+            onClick={() => scrollToTop(false)}
+            aria-label="Scroll to top"
+            title="Back to top"
+            className="capsule-surface pointer-events-auto hidden h-[52px] w-[52px] shrink-0 items-center justify-center rounded-pill border border-line/80 bg-surface text-ink transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 sm:inline-flex"
+          >
+            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       <Dialog open={legalDialog !== null} onOpenChange={(open) => !open && setLegalDialog(null)}>
         <DialogContent className="max-w-md">

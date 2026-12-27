@@ -5,6 +5,7 @@
 :root {
   /* Fonts */
   --font-head: 'Fraunces Variable', Georgia, serif;
+  --font-head-settings: 'SOFT' 100;
   --font-body: 'Nunito Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Light — Soft Sky clay palette (WCAG AA verified) */
@@ -14,6 +15,7 @@
   --border-line: #c9d9ee;
   --edge: #7a6b94;
   --hill: #bfead6;
+  --hill-back: #d2f1e5;
 
   --text-primary: #35244a;
   --text-secondary: #5e4f75;
@@ -44,6 +46,11 @@
   --clay-raw: #e4deec;
   --clay-ink: #35244a;
 
+  /* Subtle static sky glow (zero blur filter cost during scroll) */
+  --sky-glow:
+    radial-gradient(62% 48% at 14% 0%, rgb(255 255 255 / 0.65) 0%, transparent 70%),
+    radial-gradient(50% 42% at 88% 8%, rgb(201 182 255 / 0.24) 0%, transparent 68%);
+
   /* Shape & Depth */
   --r-sm: 16px;
   --r-md: 28px;
@@ -54,10 +61,15 @@
     0 8px 18px rgb(53 36 74 / 0.15),
     inset -4px -5px 9px rgb(53 36 74 / 0.12),
     inset 4px 5px 9px rgb(255 255 255 / 0.55);
-  --clay-soft: 0 14px 30px rgb(53 36 74 / 0.13);
+  --clay-soft: 0 14px 30px rgb(53 36 74 / 0.12);
   --clay-pressed:
-    inset 4px 5px 9px rgb(53 36 74 / 0.18),
+    inset 4px 5px 9px rgb(53 36 74 / 0.16),
     inset -3px -3px 8px rgb(255 255 255 / 0.6);
+  --capsule-shadow:
+    0 18px 40px rgb(53 36 74 / 0.18),
+    0 4px 12px rgb(53 36 74 / 0.1),
+    inset 0 2px 4px rgb(255 255 255 / 0.85),
+    inset 0 -3px 6px rgb(53 36 74 / 0.08);
 }
 
 .dark {
@@ -68,6 +80,7 @@
   --border-line: #56497a;
   --edge: #9d8fc0;
   --hill: #2c4a4a;
+  --hill-back: #263f47;
 
   --text-primary: #f6efff;
   --text-secondary: #cdc1e4;
@@ -90,42 +103,46 @@
   --status-err-soft: rgb(255 179 193 / 0.18);
   --status-err-foreground: #35244a;
 
+  --sky-glow:
+    radial-gradient(60% 44% at 18% 0%, rgb(201 182 255 / 0.14) 0%, transparent 72%),
+    radial-gradient(48% 40% at 86% 6%, rgb(143 224 189 / 0.08) 0%, transparent 70%);
+
   --clay-raised:
-    0 8px 18px rgb(0 0 0 / 0.38),
+    0 8px 18px rgb(0 0 0 / 0.36),
     inset -4px -5px 9px rgb(0 0 0 / 0.22),
     inset 3px 4px 8px rgb(255 255 255 / 0.12);
-  --clay-soft: 0 14px 30px rgb(0 0 0 / 0.32);
+  --clay-soft: 0 14px 30px rgb(0 0 0 / 0.3);
   --clay-pressed:
     inset 4px 5px 9px rgb(0 0 0 / 0.4),
     inset -3px -3px 8px rgb(255 255 255 / 0.07);
+  --capsule-shadow:
+    0 18px 42px rgb(0 0 0 / 0.48),
+    0 4px 12px rgb(0 0 0 / 0.32),
+    inset 0 1px 2px rgb(255 255 255 / 0.14),
+    inset 0 -3px 6px rgb(0 0 0 / 0.22);
 }
 
 @layer base {
   html {
     font-family: var(--font-body);
-    scroll-behavior: smooth;
+    /* Native smooth scroll disabled so Lenis owns wheel inertia with zero fighting */
+    scroll-behavior: auto;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
-  }
-
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
+    background-color: var(--bg-canvas);
   }
 
   body {
     background-color: var(--bg-canvas);
+    background-image: var(--sky-glow);
+    background-repeat: no-repeat;
     color: var(--text-primary);
     min-height: 100dvh;
     font-size: 17px;
     line-height: 1.5;
     overflow-x: clip;
-    transition: background-color 200ms ease, color 200ms ease;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   * {
@@ -146,9 +163,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto !important;
-    }
     *,
     *::before,
     *::after {
@@ -162,7 +176,7 @@
 
 .font-display {
   font-family: var(--font-head);
-  font-variation-settings: 'SOFT' 100;
+  font-variation-settings: var(--font-head-settings);
 }
 
 .clay-raised {
@@ -177,18 +191,45 @@
   box-shadow: var(--clay-pressed);
 }
 
+.capsule-surface {
+  box-shadow: var(--capsule-shadow);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.gpu-layer {
+  transform: translate3d(0, 0, 0);
+}
+
 @keyframes buddy-bob {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
   50% {
-    transform: translateY(-10px) rotate(3deg);
+    transform: translate3d(0, -10px, 0) rotate(3deg);
+  }
+}
+
+@keyframes buddy-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.14);
   }
 }
 
 .animate-buddy-bob {
   animation: buddy-bob 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-buddy-blink {
+  animation: buddy-blink 4.8s ease-in-out infinite;
+  transform-origin: center center;
 }
 
 .tabular-nums {
@@ -206,4 +247,23 @@
 
 .safe-pb {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Soft clay scrollbars for internal panels */
+[data-lenis-prevent] {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure crisp printable resume output */
+@media print {
+  header,
+  nav,
+  .capsule-surface {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }

@@ -14,7 +14,10 @@ export default {
         subtle: 'var(--bg-subtle)',
         line: 'var(--border-line)',
         edge: 'var(--edge)',
-        hill: 'var(--hill)',
+        hill: {
+          DEFAULT: 'var(--hill)',
+          back: 'var(--hill-back)',
+        },
         clay: {
           ink: 'var(--clay-ink)',
           mint: 'var(--clay-mint)',

@@ -1,7 +1,38 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
+export type HeadlineFont = 'fraunces' | 'shantell' | 'baloo'
 type ResolvedTheme = 'light' | 'dark'
+
+export const HEADLINE_FONTS: Array<{
+  id: HeadlineFont
+  label: string
+  family: string
+  soft: number
+  previewText: string
+}> = [
+  {
+    id: 'fraunces',
+    label: 'Soft serif',
+    family: "'Fraunces Variable', Georgia, serif",
+    soft: 100,
+    previewText: 'Aa',
+  },
+  {
+    id: 'shantell',
+    label: 'Handmade',
+    family: "'Shantell Sans', 'Nunito Variable', cursive",
+    soft: 0,
+    previewText: 'Aa',
+  },
+  {
+    id: 'baloo',
+    label: 'Bubbly',
+    family: "'Baloo 2', 'Nunito Variable', sans-serif",
+    soft: 0,
+    previewText: 'Aa',
+  },
+]
 
 interface ThemeContextValue {
   /** Active resolved theme ('light' or 'dark') */
@@ -10,11 +41,15 @@ interface ThemeContextValue {
   preference: ThemeMode
   setPreference: (mode: ThemeMode) => void
   toggleTheme: () => void
+  /** Active headline typeface from the clay preview */
+  headlineFont: HeadlineFont
+  setHeadlineFont: (font: HeadlineFont) => void
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 // Kept unchanged so existing saved user theme preferences remain intact.
 const STORAGE_KEY = 'hireproof-theme'
+const FONT_STORAGE_KEY = 'opportunex-headline-font'
 
 function readStoredPreference(): ThemeMode {
   try {
@@ -29,6 +64,19 @@ function readStoredPreference(): ThemeMode {
   }
 }
 
+function readStoredFont(): HeadlineFont {
+  try {
+    if (typeof window === 'undefined' || typeof window.localStorage?.getItem !== 'function') {
+      return 'fraunces'
+    }
+    const saved = window.localStorage.getItem(FONT_STORAGE_KEY)
+    if (saved === 'fraunces' || saved === 'shantell' || saved === 'baloo') return saved
+    return 'fraunces'
+  } catch {
+    return 'fraunces'
+  }
+}
+
 function getSystemTheme(): ResolvedTheme {
   if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
     return 'dark'
@@ -39,6 +87,7 @@ function getSystemTheme(): ResolvedTheme {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemeMode>(readStoredPreference)
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
+  const [headlineFont, setHeadlineFontState] = useState<HeadlineFont>(readStoredFont)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
@@ -61,7 +110,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [resolved, preference])
 
+  useEffect(() => {
+    const def = HEADLINE_FONTS.find((f) => f.id === headlineFont) ?? HEADLINE_FONTS[0]
+    document.documentElement.style.setProperty('--font-head', def.family)
+    document.documentElement.style.setProperty(
+      '--font-head-settings',
+      def.soft ? `'SOFT' ${def.soft}` : 'normal',
+    )
+    document.documentElement.dataset.headFont = def.id
+    try {
+      if (typeof window.localStorage?.setItem === 'function') {
+        window.localStorage.setItem(FONT_STORAGE_KEY, headlineFont)
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [headlineFont])
+
   const setPreference = (mode: ThemeMode) => setPreferenceState(mode)
+  const setHeadlineFont = (font: HeadlineFont) => setHeadlineFontState(font)
   const toggleTheme = () =>
     setPreferenceState((prev) => {
       const current = prev === 'system' ? systemTheme : prev
@@ -69,7 +136,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     })
 
   return (
-    <ThemeContext.Provider value={{ theme: resolved, preference, setPreference, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme: resolved,
+        preference,
+        setPreference,
+        toggleTheme,
+        headlineFont,
+        setHeadlineFont,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   )

@@ -302,7 +302,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="min-h-[100dvh] bg-canvas text-ink">
-      <header className="flex h-16 items-center justify-between border-b border-line/60 bg-canvas/90 px-4 backdrop-blur-md md:px-6">
+      <header className="gpu-layer flex h-16 items-center justify-between border-b border-line/60 bg-canvas/95 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-2 text-ink">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm bg-clay-sun text-clay-ink shadow-clay-raised">
             <Target className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />

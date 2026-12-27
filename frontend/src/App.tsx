@@ -180,7 +180,7 @@ export function App() {
                   <Route path="settings/notifications" element={<NotifySettingsPage />} />
                 </Route>
 
-                {/* HireProof Connect (Authenticated Users, Role-Specific Layout) */}
+                {/* OpportuneX Connect (Authenticated Users, Role-Specific Layout) */}
                 <Route
                   path="/connect"
                   element={

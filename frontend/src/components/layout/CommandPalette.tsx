@@ -57,7 +57,7 @@ export function CommandPalette({ items, open, onOpenChange }: CommandPaletteProp
             className="min-h-[44px] w-full rounded-clay-sm border border-line bg-canvas/70 pl-9 pr-3 text-sm text-ink placeholder:text-ink-faint shadow-clay-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
           />
         </div>
-        <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto" role="listbox">
+        <ul data-lenis-prevent className="mt-3 max-h-72 space-y-1 overflow-y-auto" role="listbox">
           {filtered.length === 0 ? (
             <li className="px-3 py-6 text-center text-[13px] text-ink-muted">No matching pages.</li>
           ) : (

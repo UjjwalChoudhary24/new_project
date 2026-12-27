@@ -691,8 +691,8 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
 
           <Card className="lg:col-span-2">
             <CardHeader><CardTitle>Direct Messages</CardTitle></CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg border border-line bg-canvas p-3">
+            <CardContent className="space-y-3 text-[14px]">
+              <div data-lenis-prevent className="max-h-72 space-y-2 overflow-y-auto rounded-clay-sm border border-line bg-canvas p-3">
                 {messages?.map((m) => (
                   <div key={m.id} className={`flex ${m.is_mine ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[80%] rounded-lg px-3 py-2 ${m.is_mine ? 'bg-brand text-brand-foreground' : 'bg-subtle text-ink'}`}>

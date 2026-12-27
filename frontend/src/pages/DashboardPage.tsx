@@ -232,6 +232,7 @@ export function DashboardPage() {
           description={activeStep.description}
           actionLabel={activeStep.actionLabel}
           href={activeStep.href}
+          state={activeStep.state}
         />
       </section>
 
@@ -244,12 +245,26 @@ export function DashboardPage() {
               Glossy mint means verified by evidence. Raw lilac is claimed. Dashed moulds are gaps.
             </CardDescription>
           </div>
-          <Link to="/candidate/skill-proof">
-            <Button variant="secondary" size="sm">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Skill proof
-            </Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {hasSkills && (
+              <div className="flex items-center gap-1.5 text-[13px] font-bold">
+                <Badge tone="ok" className="tabular-nums">
+                  {summary.existing_skills.filter((s) => s.proof_status === 'verified').length} verified
+                </Badge>
+                {summary.missing_skills.length > 0 && (
+                  <Badge tone="err" className="tabular-nums">
+                    {summary.missing_skills.length} missing
+                  </Badge>
+                )}
+              </div>
+            )}
+            <Link to="/candidate/skill-proof">
+              <Button variant="secondary" size="sm">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Skill proof
+              </Button>
+            </Link>
+          </div>
         </CardHeader>
         <CardContent>
           {!hasSkills ? (
