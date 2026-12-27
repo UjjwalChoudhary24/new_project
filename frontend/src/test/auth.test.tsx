@@ -34,24 +34,24 @@ describe('AuthPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders login form cleanly with password and email OTP tabs', () => {
+  it('renders login form cleanly with password and email code tabs', () => {
     renderAuth('login')
     expect(screen.getByText(/Sign in to HireProof AI/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Password/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Email OTP/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Password/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Email code/i })).toBeInTheDocument()
     expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Password/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Password/i)).toBeInTheDocument()
   })
 
-  it('renders register form with role selection and Send Verification OTP button', () => {
+  it('renders register form with role selection cards and Send email code button', () => {
     renderAuth('register')
-    expect(screen.getByText(/Create your HireProof AI account/i)).toBeInTheDocument()
+    expect(screen.getByText(/Create your account/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /candidate/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /recruiter/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Send Verification OTP/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send email code/i })).toBeInTheDocument()
   })
 
-  it('shows 6-digit OTP input, Verify Email, Change Email, and resend countdown after requesting OTP', async () => {
+  it('shows 6-box email code input, Verify email, Change email, and resend countdown after requesting code', async () => {
     renderAuth('register', async (input) => {
       const url = typeof input === 'string' ? input : input.toString()
       if (url.includes('/auth/register/otp/request')) {
@@ -74,14 +74,15 @@ describe('AuthPage', () => {
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: 'new@example.com' },
     })
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText(/^Password/i), {
       target: { value: 'StrongPassword123!' },
     })
-    fireEvent.click(screen.getByRole('button', { name: /Send Verification OTP/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Send email code/i }))
 
-    expect(await screen.findByLabelText(/6-digit verification code/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Verify Email/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Change Email/i })).toBeInTheDocument()
+    expect(await screen.findByLabelText(/Digit 1 of 6/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Digit 6 of 6/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Verify email/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Change email/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Resend in 60s/i })).toBeDisabled()
   })
 
@@ -110,16 +111,16 @@ describe('AuthPage', () => {
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: 'new@example.com' },
     })
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText(/^Password/i), {
       target: { value: 'StrongPassword123!' },
     })
-    fireEvent.click(screen.getByRole('button', { name: /Send Verification OTP/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Send email code/i }))
 
     expect(await screen.findByText(/not configured on this server/i)).toBeInTheDocument()
     expect(screen.getByText(/cannot be bypassed/i)).toBeInTheDocument()
   })
 
-  it('offers fallback to Password sign-in when Email OTP provider returns 503', async () => {
+  it('offers fallback to password sign-in when email code provider returns 503', async () => {
     renderAuth('login', async (input) => {
       const url = typeof input === 'string' ? input : input.toString()
       if (url.includes('/notify/auth/email-otp/request')) {
@@ -139,14 +140,14 @@ describe('AuthPage', () => {
       })
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /Email OTP/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /Email code/i }))
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: 'user@example.com' },
     })
-    fireEvent.click(screen.getByRole('button', { name: /Send OTP/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Send email code/i }))
 
-    const fallbackBtn = await screen.findByRole('button', { name: /Use Password sign-in instead/i })
+    const fallbackBtn = await screen.findByRole('button', { name: /Use password sign-in instead/i })
     fireEvent.click(fallbackBtn)
-    expect(screen.getByLabelText(/Password/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Password/i)).toBeInTheDocument()
   })
 })

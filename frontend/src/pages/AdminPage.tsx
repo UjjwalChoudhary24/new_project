@@ -17,6 +17,7 @@ import { SystemStatusCard } from '@/components/common/SystemStatusCard'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/Dialog'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
 
@@ -124,6 +125,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const [userSearch, setUserSearch] = useState('')
   const [jobSearch, setJobSearch] = useState('')
   const [suspendTarget, setSuspendTarget] = useState<AdminUserRow | null>(null)
+  const [deleteJobTarget, setDeleteJobTarget] = useState<AdminJobRow | null>(null)
   const [suspendReason, setSuspendReason] = useState('Policy violation / review')
   const [syncSource, setSyncSource] = useState('greenhouse')
   const [syncTarget, setSyncTarget] = useState('')
@@ -341,8 +343,13 @@ export function AdminPage({ section }: { section?: AdminTab }) {
     }
   }
 
-  const handleDeleteJob = async (j: AdminJobRow) => {
-    if (!window.confirm(`Delete job listing '${j.title}' (${j.company_name})?`)) return
+  const handleDeleteJob = (j: AdminJobRow) => {
+    setDeleteJobTarget(j)
+  }
+
+  const confirmDeleteJob = async () => {
+    if (!deleteJobTarget) return
+    const j = deleteJobTarget
     const res = await apiFetch(`/api/v1/admin/jobs/${j.id}`, {
       method: 'DELETE',
       credentials: 'include',
@@ -352,6 +359,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
       await refreshAll()
       setFeedback({ tone: 'ok', text: `Deleted job listing '${j.title}'.` })
     }
+    setDeleteJobTarget(null)
   }
 
   const TABS: Array<{ key: AdminTab; label: string }> = [
@@ -530,7 +538,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
                   {syncing ? 'Syncing…' : 'Sync Jobs'}
                 </Button>
               </form>
-              <p className="text-[11px] text-ink-faint">
+              <p className="text-[13px] text-ink-faint">
                 Note: Job Guidance requires <code className="rounded bg-subtle px-1 py-0.5">GEMINI_API_KEY</code> in{' '}
                 <code className="rounded bg-subtle px-1 py-0.5">backend/.env</code>. Every sync action is written to Audit Logs.
               </p>
@@ -733,7 +741,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
                   </p>
                   <p className="break-words text-ink-muted">{l.summary}</p>
                 </div>
-                <span className="shrink-0 text-[11px] text-ink-faint tabular-nums">
+                <span className="shrink-0 text-[13px] text-ink-faint tabular-nums">
                   {l.created_at.slice(0, 19).replace('T', ' ')}
                 </span>
               </div>
@@ -741,6 +749,19 @@ export function AdminPage({ section }: { section?: AdminTab }) {
           </CardContent>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={deleteJobTarget !== null}
+        onOpenChange={(open) => !open && setDeleteJobTarget(null)}
+        title="Delete job listing?"
+        description={
+          deleteJobTarget
+            ? `Remove "${deleteJobTarget.title}" (${deleteJobTarget.company_name}) from the platform?`
+            : ''
+        }
+        confirmLabel="Delete listing"
+        onConfirm={confirmDeleteJob}
+      />
     </div>
   )
 }

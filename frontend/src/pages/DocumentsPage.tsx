@@ -1,13 +1,24 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Download, FileText, Trash2, UploadCloud } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Download, Trash2, UploadCloud } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ConfirmDialog,
+  EmptyState,
+  FileDrop,
+  Select,
+  Skeleton,
+  useToast,
+} from '@/components/ui'
 
 interface UploadedDoc {
   id: string
@@ -30,12 +41,13 @@ interface UploadedDoc {
 export function DocumentsPage() {
   const { user, accessToken, isLoading: authLoading } = useAuth()
   const queryClient = useQueryClient()
-  const fileRef = useRef<HTMLInputElement>(null)
+  const toast = useToast()
 
   const [docType, setDocType] = useState('resume')
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
-  const [feedback, setFeedback] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const [selectedDoc, setSelectedDoc] = useState<UploadedDoc | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<UploadedDoc | null>(null)
 
   const { data: docs, isLoading } = useQuery({
     queryKey: ['uploaded-documents', user?.id],
@@ -50,36 +62,28 @@ export function DocumentsPage() {
     enabled: Boolean(user && accessToken),
   })
 
-  if (authLoading) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (authLoading) return <Skeleton className="h-44 w-full rounded-clay-md" />
 
   if (!user || !accessToken) {
     return (
-      <Card className="border-dashed">
-        <CardContent className="flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <FileText className="h-5 w-5" />
-            </div>
-            <h1 className="text-base font-semibold text-ink">Sign in to upload private documents</h1>
-            <p className="text-sm text-ink-muted">
-              Uploaded PDF and DOCX files are validated by magic bytes, stored privately, and parsed
-              with PyMuPDF or python-docx.
-            </p>
-          </div>
+      <EmptyState
+        title="Sign in to upload documents"
+        description="PDF and DOCX files stay private and are checked for readability."
+        action={
           <Link to="/login">
-            <Button size="sm">Sign In</Button>
+            <Button size="sm">Sign in</Button>
           </Link>
-        </CardContent>
-      </Card>
+        }
+      />
     )
   }
 
-  const handleUpload = async (file: File) => {
-    setFeedback(null)
+  const handleUpload = async () => {
+    if (!selectedFile) return
     setUploading(true)
     try {
       const formData = new FormData()
-      formData.append('file', file)
+      formData.append('file', selectedFile)
       formData.append('doc_type', docType)
 
       const res = await apiFetch('/api/v1/documents/upload', {
@@ -89,26 +93,19 @@ export function DocumentsPage() {
         body: formData,
       })
       const payload = await res.json()
-      if (!res.ok) {
-        throw new Error(payload?.error?.message || 'Upload failed.')
-      }
+      if (!res.ok) throw new Error(payload?.error?.message || 'Upload failed.')
       setSelectedDoc(payload as UploadedDoc)
+      setSelectedFile(null)
       await queryClient.invalidateQueries({ queryKey: ['uploaded-documents', user.id] })
-      setFeedback({
-        tone: payload.parse_status === 'parsed' ? 'ok' : 'err',
-        text:
-          payload.parse_status === 'parsed'
-            ? `Uploaded and parsed "${payload.original_filename}".`
-            : `Uploaded "${payload.original_filename}", but text extraction raised warnings.`,
-      })
+      if (payload.parse_status === 'parsed') {
+        toast.success(`Uploaded "${payload.original_filename}".`)
+      } else {
+        toast.info(`Uploaded "${payload.original_filename}" with readability warnings.`)
+      }
     } catch (err) {
-      setFeedback({
-        tone: 'err',
-        text: err instanceof Error ? err.message : 'Upload failed.',
-      })
+      toast.error(err instanceof Error ? err.message : 'Upload failed.')
     } finally {
       setUploading(false)
-      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -125,7 +122,10 @@ export function DocumentsPage() {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
-    if (!res.ok) return
+    if (!res.ok) {
+      toast.error('Could not download file.')
+      return
+    }
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -135,98 +135,100 @@ export function DocumentsPage() {
     URL.revokeObjectURL(url)
   }
 
-  const handleDelete = async (id: string) => {
-    const res = await apiFetch(`/api/v1/documents/${id}`, {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    const res = await apiFetch(`/api/v1/documents/${deleteTarget.id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
     if (res.ok) {
-      if (selectedDoc?.id === id) setSelectedDoc(null)
+      if (selectedDoc?.id === deleteTarget.id) setSelectedDoc(null)
       await queryClient.invalidateQueries({ queryKey: ['uploaded-documents', user.id] })
-      setFeedback({ tone: 'ok', text: 'Document and private file permanently deleted.' })
+      toast.success('Document deleted.')
+    } else {
+      toast.error('Could not delete document.')
     }
+    setDeleteTarget(null)
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink">Documents &amp; Parsing</h1>
-        <p className="text-sm text-ink-muted">
-          Upload resumes (PDF or DOCX, max 5 MB). Files are stored privately, never publicly exposed,
-          and checked for ATS readability warnings.
+      <div className="space-y-1">
+        <h1 className="font-display text-[31px] leading-tight text-ink">Documents</h1>
+        <p className="max-w-[65ch] text-base text-ink-muted">
+          Upload resumes or supporting files (PDF or DOCX, up to 5 MB). Files stay private and are
+          checked for sections and readability.
         </p>
       </div>
 
-      {feedback && (
-        <div
-          className={`rounded-lg border px-3.5 py-2 text-xs ${
-            feedback.tone === 'ok'
-              ? 'border-status-ok/30 bg-status-okSoft text-status-ok'
-              : 'border-status-warn/30 bg-status-warnSoft text-status-warn'
-          }`}
-        >
-          {feedback.text}
-        </div>
-      )}
-
       <Card>
         <CardHeader>
-          <CardTitle>Upload Private Document</CardTitle>
-          <CardDescription>Validates file extension, byte size, and PDF/DOCX signature.</CardDescription>
+          <CardTitle>Upload a file</CardTitle>
+          <CardDescription>Drop a PDF or DOCX below and pick its document type.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-          <select
-            value={docType}
-            onChange={(e) => setDocType(e.target.value)}
-            className="h-10 rounded-lg border border-line bg-canvas px-3 text-xs text-ink sm:h-9"
-          >
-            <option value="resume">Resume</option>
-            <option value="rejection_email">Rejection Email</option>
-            <option value="interview_feedback">Interview Feedback</option>
-            <option value="certificate">Certificate</option>
-            <option value="other">Other</option>
-          </select>
-          <input
-            ref={fileRef}
-            type="file"
+        <CardContent className="space-y-4">
+          <FileDrop
             accept=".pdf,.docx"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) void handleUpload(file)
-            }}
+            selectedFile={selectedFile}
+            disabled={uploading}
+            onSelect={setSelectedFile}
           />
-          <Button size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
-            <UploadCloud className="h-4 w-4" />
-            {uploading ? 'Validating & Parsing…' : 'Choose PDF or DOCX'}
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <Select
+              label="Document type"
+              value={docType}
+              onChange={(e) => setDocType(e.target.value)}
+              wrapperClassName="sm:w-56"
+            >
+              <option value="resume">Resume</option>
+              <option value="rejection_email">Rejection email</option>
+              <option value="interview_feedback">Interview feedback</option>
+              <option value="certificate">Certificate</option>
+              <option value="other">Other</option>
+            </Select>
+            <Button
+              loading={uploading}
+              disabled={!selectedFile}
+              onClick={() => void handleUpload()}
+            >
+              <UploadCloud className="h-4 w-4" aria-hidden="true" />
+              {uploading ? 'Reading file...' : 'Upload & check'}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Your Private Files</CardTitle>
+            <CardTitle>Your private files</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5">
-            {isLoading && <Skeleton className="h-20 w-full rounded-lg" />}
+            {isLoading && <Skeleton className="h-20 w-full rounded-clay-sm" />}
             {docs && docs.length === 0 && (
-              <p className="text-xs text-ink-muted">No documents uploaded yet.</p>
+              <EmptyState
+                title="No files uploaded yet"
+                description="Drop your resume above to inspect what gets extracted."
+              />
             )}
             {docs?.map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas p-3 text-xs"
+                className={`flex items-center justify-between gap-2 rounded-clay-sm border p-3 ${
+                  selectedDoc?.id === doc.id
+                    ? 'border-brand bg-brand-soft/45'
+                    : 'border-line bg-canvas/60'
+                }`}
               >
                 <button
                   type="button"
                   onClick={() => void handleInspect(doc.id)}
-                  className="min-w-0 flex-1 text-left"
+                  className="min-w-0 flex-1 text-left focus-visible:outline-none"
                 >
-                  <p className="truncate font-semibold text-ink">{doc.original_filename}</p>
-                  <p className="mt-0.5 text-ink-muted tabular-nums">
-                    {Math.max(1, Math.round(doc.size_bytes / 1024))} KB • {doc.doc_type}
+                  <p className="truncate text-sm font-semibold text-ink">{doc.original_filename}</p>
+                  <p className="mt-0.5 tabular-nums text-[13px] text-ink-muted">
+                    {Math.max(1, Math.round(doc.size_bytes / 1024))} KB · {doc.doc_type.replace(/_/g, ' ')}
                   </p>
                 </button>
                 <Badge tone={doc.parse_status === 'parsed' ? 'ok' : 'warn'}>
@@ -236,17 +238,17 @@ export function DocumentsPage() {
                   type="button"
                   aria-label={`Download ${doc.original_filename}`}
                   onClick={() => void handleDownload(doc)}
-                  className="shrink-0 p-2 text-ink-muted hover:text-ink"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm text-ink-muted hover:bg-subtle hover:text-ink"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   aria-label={`Delete ${doc.original_filename}`}
-                  onClick={() => void handleDelete(doc.id)}
-                  className="shrink-0 p-2 text-ink-faint hover:text-status-err"
+                  onClick={() => setDeleteTarget(doc)}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm text-ink-muted hover:bg-status-errSoft hover:text-status-err"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -255,19 +257,15 @@ export function DocumentsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Extraction &amp; Readability Report</CardTitle>
-            <CardDescription>Select a document to inspect extracted text and warnings.</CardDescription>
+            <CardTitle>Readability check</CardTitle>
+            <CardDescription>Select a file to inspect sections and extracted text.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 text-xs">
-            {!selectedDoc && (
-              <p className="text-ink-muted">No document selected.</p>
-            )}
-            {selectedDoc && (
+          <CardContent className="space-y-3">
+            {!selectedDoc ? (
+              <EmptyState title="Select a file to inspect" />
+            ) : (
               <>
                 <div className="flex flex-wrap gap-2">
-                  {selectedDoc.extraction_metadata.parser && (
-                    <Badge tone="neutral">Parser: {selectedDoc.extraction_metadata.parser}</Badge>
-                  )}
                   {typeof selectedDoc.extraction_metadata.page_count === 'number' && (
                     <Badge tone="neutral">Pages: {selectedDoc.extraction_metadata.page_count}</Badge>
                   )}
@@ -277,21 +275,27 @@ export function DocumentsPage() {
                 </div>
 
                 {!!selectedDoc.extraction_metadata.detected_sections?.length && (
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="font-medium text-ink-muted">Detected sections:</span>
-                    {selectedDoc.extraction_metadata.detected_sections.map((s) => (
-                      <Badge key={s} tone="brand">
-                        {s}
-                      </Badge>
-                    ))}
+                  <div className="space-y-1.5">
+                    <p className="text-[13px] font-semibold text-ink">Detected sections</p>
+                    <ul className="grid grid-cols-2 gap-1.5">
+                      {selectedDoc.extraction_metadata.detected_sections.map((s) => (
+                        <li
+                          key={s}
+                          className="flex items-center gap-1.5 rounded-clay-sm bg-status-okSoft/60 px-2.5 py-1.5 text-[13px] font-medium capitalize text-status-ok"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 
                 {!!selectedDoc.extraction_metadata.warnings?.length && (
-                  <div className="space-y-1 rounded-lg border border-status-warn/30 bg-status-warnSoft p-3 text-status-warn">
+                  <div className="space-y-1.5 rounded-clay-sm border border-status-warn/40 bg-status-warnSoft p-3 text-[13px] text-status-warn">
                     {selectedDoc.extraction_metadata.warnings.map((w, i) => (
-                      <p key={i} className="flex items-start gap-1.5">
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <p key={i} className="flex items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         {w}
                       </p>
                     ))}
@@ -299,7 +303,7 @@ export function DocumentsPage() {
                 )}
 
                 {selectedDoc.extracted_text && (
-                  <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-canvas p-3 font-mono text-[11px] leading-relaxed text-ink">
+                  <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded-clay-sm border border-line bg-canvas/70 p-3 font-mono text-[13px] leading-relaxed text-ink">
                     {selectedDoc.extracted_text}
                   </pre>
                 )}
@@ -308,6 +312,17 @@ export function DocumentsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Delete document?"
+        description={
+          deleteTarget ? `Permanently delete "${deleteTarget.original_filename}"?` : ''
+        }
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+      />
     </div>
   )
 }

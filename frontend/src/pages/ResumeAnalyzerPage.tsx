@@ -237,7 +237,7 @@ export function ResumeAnalyzerPage() {
                     <CardDescription>{selected.score_disclaimer}</CardDescription>
                   </div>
                   <div className="shrink-0 rounded-xl bg-brand-soft px-3.5 py-2 text-center">
-                    <p className="text-[10px] font-medium uppercase text-brand">Estimate</p>
+                    <p className="text-[13px] font-medium uppercase text-brand">Estimate</p>
                     <p className="text-2xl font-bold text-brand tabular-nums">
                       {selected.compatibility_score}
                     </p>

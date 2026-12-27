@@ -396,7 +396,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
                   >
                     {p.author_name}
                   </Link>
-                  <div className="mt-0.5 flex flex-wrap gap-1.5 text-[11px] text-ink-muted">
+                  <div className="mt-0.5 flex flex-wrap gap-1.5 text-[13px] text-ink-muted">
                     <Badge tone="neutral">{p.author_role}</Badge>
                     <Badge tone="brand">{p.post_type}</Badge>
                     <span>{p.created_at.slice(0, 10)}</span>
@@ -697,7 +697,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
                   <div key={m.id} className={`flex ${m.is_mine ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[80%] rounded-lg px-3 py-2 ${m.is_mine ? 'bg-brand text-brand-foreground' : 'bg-subtle text-ink'}`}>
                       {m.message_type === 'interview_invitation' && (
-                        <p className="mb-0.5 text-[10px] font-semibold uppercase opacity-80">Interview Invitation</p>
+                        <p className="mb-0.5 text-[13px] font-semibold uppercase opacity-80">Interview Invitation</p>
                       )}
                       <p>{m.body}</p>
                     </div>

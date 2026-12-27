@@ -38,23 +38,59 @@ export interface NavItem {
   description?: string
 }
 
-export const CANDIDATE_NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', to: '/candidate/dashboard', icon: LayoutDashboard, end: true },
-  { label: 'MatchAI Jobs', to: '/candidate/matchai', icon: Sparkles },
-  { label: 'Skill Gap Feedback', to: '/candidate/feedback', icon: MessageSquare },
-  { label: 'HireProof Connect', to: '/connect/feed', icon: Users },
-  { label: 'Candidate Profile', to: '/candidate/profile', icon: UserCircle },
-  { label: 'Documents', to: '/candidate/documents', icon: FolderOpen },
-  { label: 'Job Guidance', to: '/candidate/job-guidance', icon: Compass },
-  { label: 'Job Discovery', to: '/candidate/job-discovery', icon: Globe },
-  { label: 'Resume Builder', to: '/candidate/resumes', icon: FileText },
-  { label: 'Resume Analyzer', to: '/candidate/resume-analyzer', icon: FileSearch },
-  { label: 'Skill Proof Engine', to: '/candidate/skill-proof', icon: ShieldCheck },
-  { label: 'Applications', to: '/candidate/applications', icon: Briefcase },
-  { label: 'Rejection Intelligence', to: '/candidate/rejections', icon: AlertTriangle },
-  { label: 'Career Roadmap', to: '/candidate/roadmap', icon: Map },
-  { label: 'Consent & Sharing', to: '/candidate/sharing', icon: Share2 },
+export interface NavGroup {
+  label: string
+  items: NavItem[]
+}
+
+export const CANDIDATE_NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Home',
+    items: [{ label: 'Dashboard', to: '/candidate/dashboard', icon: LayoutDashboard, end: true }],
+  },
+  {
+    label: 'My profile',
+    items: [
+      { label: 'Profile', to: '/candidate/profile', icon: UserCircle },
+      { label: 'Documents', to: '/candidate/documents', icon: FolderOpen },
+      { label: 'Skill proof', to: '/candidate/skill-proof', icon: ShieldCheck },
+      { label: 'Sharing', to: '/candidate/sharing', icon: Share2 },
+    ],
+  },
+  {
+    label: 'Find jobs',
+    items: [
+      { label: 'Discovery', to: '/candidate/job-discovery', icon: Globe },
+      { label: 'MatchAI', to: '/candidate/matchai', icon: Sparkles },
+      { label: 'Job guidance', to: '/candidate/job-guidance', icon: Compass },
+    ],
+  },
+  {
+    label: 'Apply',
+    items: [
+      { label: 'Resume builder', to: '/candidate/resumes', icon: FileText },
+      { label: 'Analyzer', to: '/candidate/resume-analyzer', icon: FileSearch },
+      { label: 'Applications', to: '/candidate/applications', icon: Briefcase },
+    ],
+  },
+  {
+    label: 'Grow',
+    items: [
+      { label: 'Roadmap', to: '/candidate/roadmap', icon: Map },
+      { label: 'Skill gap feedback', to: '/candidate/feedback', icon: MessageSquare },
+      { label: 'Rejection insights', to: '/candidate/rejections', icon: AlertTriangle },
+    ],
+  },
+]
+
+export const CANDIDATE_UTILITY_ITEMS: NavItem[] = [
+  { label: 'Connect', to: '/connect/feed', icon: Users },
   { label: 'Settings', to: '/candidate/settings', icon: Settings },
+]
+
+export const CANDIDATE_NAV_ITEMS: NavItem[] = [
+  ...CANDIDATE_NAV_GROUPS.flatMap((g) => g.items),
+  ...CANDIDATE_UTILITY_ITEMS,
 ]
 
 export const CANDIDATE_BOTTOM_NAV: NavItem[] = [
@@ -65,13 +101,13 @@ export const CANDIDATE_BOTTOM_NAV: NavItem[] = [
 ]
 
 export const RECRUITER_NAV_ITEMS: NavItem[] = [
-  { label: 'Recruiter Overview', to: '/recruiter/dashboard', icon: LayoutDashboard, end: true },
-  { label: 'MatchAI Engine', to: '/recruiter/matchai', icon: Sparkles },
-  { label: 'HireProof Connect', to: '/connect/feed', icon: Users },
-  { label: 'Consented Candidates', to: '/recruiter/candidates', icon: Users },
-  { label: 'Job Postings', to: '/recruiter/jobs', icon: Briefcase },
-  { label: 'Evidence Compare', to: '/recruiter/compare', icon: Scale },
-  { label: 'Company Profile', to: '/recruiter/company', icon: Building2 },
+  { label: 'Overview', to: '/recruiter/dashboard', icon: LayoutDashboard, end: true },
+  { label: 'MatchAI', to: '/recruiter/matchai', icon: Sparkles },
+  { label: 'Connect', to: '/connect/feed', icon: Users },
+  { label: 'Candidates', to: '/recruiter/candidates', icon: Users },
+  { label: 'Job postings', to: '/recruiter/jobs', icon: Briefcase },
+  { label: 'Evidence compare', to: '/recruiter/compare', icon: Scale },
+  { label: 'Company profile', to: '/recruiter/company', icon: Building2 },
   { label: 'Settings', to: '/recruiter/settings', icon: Settings },
 ]
 
@@ -84,15 +120,15 @@ export const RECRUITER_BOTTOM_NAV: NavItem[] = [
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: 'Overview', to: '/admin', icon: Shield, end: true },
-  { label: 'System & Dev Console', to: '/admin/system', icon: Server },
-  { label: 'MatchAI Monitor', to: '/admin/matchai', icon: Sparkles },
-  { label: 'Development Progress', to: '/admin/development', icon: Layers },
-  { label: 'User Management', to: '/admin/users', icon: Users },
+  { label: 'System', to: '/admin/system', icon: Server },
+  { label: 'MatchAI monitor', to: '/admin/matchai', icon: Sparkles },
+  { label: 'Dev progress', to: '/admin/development', icon: Layers },
+  { label: 'Users', to: '/admin/users', icon: Users },
   { label: 'Companies', to: '/admin/companies', icon: Building2 },
-  { label: 'Job Listings', to: '/admin/jobs', icon: Briefcase },
-  { label: 'Audit Logs', to: '/admin/audit-logs', icon: Activity },
-  { label: 'Moderation Queue', to: '/admin/moderation', icon: ShieldAlert },
-  { label: 'Email & Notify', to: '/admin/email-management', icon: Mail },
+  { label: 'Jobs', to: '/admin/jobs', icon: Briefcase },
+  { label: 'Audit logs', to: '/admin/audit-logs', icon: Activity },
+  { label: 'Moderation', to: '/admin/moderation', icon: ShieldAlert },
+  { label: 'Email', to: '/admin/email-management', icon: Mail },
   { label: 'Settings', to: '/admin/settings', icon: Settings },
 ]
 
@@ -103,6 +139,5 @@ export const ADMIN_BOTTOM_NAV: NavItem[] = [
   { label: 'Logs', to: '/admin/audit-logs', icon: Activity },
 ]
 
-// Backward-compatible export for any existing test references.
 export const NAV_ITEMS = CANDIDATE_NAV_ITEMS
 export const BRAND_ICON = Target

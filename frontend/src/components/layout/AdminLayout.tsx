@@ -75,7 +75,7 @@ export function AdminLayout() {
 
       {(!collapsed || isMobile) && (
         <div className="px-3 pt-3">
-          <div className="flex items-center justify-between rounded-lg bg-status-warnSoft px-3 py-1.5 text-[11px] font-medium text-status-warn">
+          <div className="flex items-center justify-between rounded-lg bg-status-warnSoft px-3 py-1.5 text-[13px] font-medium text-status-warn">
             <span>Platform Governance</span>
             <span className="h-1.5 w-1.5 rounded-full bg-status-warn" />
           </div>
@@ -113,7 +113,7 @@ export function AdminLayout() {
 
       {(!collapsed || isMobile) && user && (
         <div className="shrink-0 border-t border-line p-3 safe-pb">
-          <div className="space-y-2 rounded-lg bg-subtle px-3 py-2.5 text-[11px]">
+          <div className="space-y-2 rounded-lg bg-subtle px-3 py-2.5 text-[13px]">
             <div className="min-w-0">
               <p className="truncate font-semibold text-ink">{user.full_name}</p>
               <p className="truncate text-ink-muted">{user.email}</p>
@@ -178,8 +178,8 @@ export function AdminLayout() {
             <Badge tone="warn" className="hidden md:inline-flex">
               Platform Owner Console
             </Badge>
-            <span className="hidden truncate text-xs text-ink-faint lg:inline">
-              Privacy-Safe Governance • Secrets &amp; Private Resumes Never Exposed
+            <span className="hidden truncate text-[13px] font-medium text-ink-muted lg:inline">
+              Privacy-safe platform console
             </span>
           </div>
 
@@ -223,7 +223,7 @@ export function AdminLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[10px] font-medium transition-colors',
+                    'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[13px] font-medium transition-colors',
                     isActive ? 'text-status-warn' : 'text-ink-muted hover:text-ink',
                   )
                 }
@@ -236,7 +236,7 @@ export function AdminLayout() {
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[10px] font-medium text-ink-muted hover:text-ink"
+            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
             aria-label="Open all admin sections"
           >
             <Menu className="h-4 w-4 shrink-0" />

@@ -219,7 +219,7 @@ export function MatchAIRecruiterPage() {
           <Badge tone="ok">Consent-First Matching</Badge>
         </div>
         <p className="text-sm text-ink-muted">
-          Refine extracted job requirements, review consented candidates with deterministic scoring,
+          Refine extracted job requirements, review consented candidates with consistent scoring,
           and share factual skill-gap feedback.
         </p>
       </div>
@@ -270,7 +270,7 @@ export function MatchAIRecruiterPage() {
               <CardDescription>
                 {jobReq?.reviewed_by_recruiter
                   ? 'Reviewed and edited by recruiter.'
-                  : 'Auto-extracted deterministically — review and edit anytime.'}
+                  : 'Auto-extracted from the job post — review and edit anytime.'}
               </CardDescription>
             </CardHeader>
             <CardContent>

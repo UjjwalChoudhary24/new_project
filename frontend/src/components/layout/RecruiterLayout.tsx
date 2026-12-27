@@ -74,7 +74,7 @@ export function RecruiterLayout() {
 
       {(!collapsed || isMobile) && (
         <div className="px-3 pt-3">
-          <div className="flex items-center justify-between rounded-lg bg-status-okSoft px-3 py-1.5 text-[11px] font-medium text-status-ok">
+          <div className="flex items-center justify-between rounded-lg bg-status-okSoft px-3 py-1.5 text-[13px] font-medium text-status-ok">
             <span>Recruiter Workspace</span>
             <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
           </div>
@@ -112,7 +112,7 @@ export function RecruiterLayout() {
 
       {(!collapsed || isMobile) && user && (
         <div className="shrink-0 border-t border-line p-3 safe-pb">
-          <div className="space-y-2 rounded-lg bg-subtle px-3 py-2.5 text-[11px]">
+          <div className="space-y-2 rounded-lg bg-subtle px-3 py-2.5 text-[13px]">
             <div className="min-w-0">
               <p className="truncate font-semibold text-ink">{user.full_name}</p>
               <p className="truncate text-ink-muted">{user.email}</p>
@@ -177,8 +177,8 @@ export function RecruiterLayout() {
             <Badge tone="ok" className="hidden md:inline-flex">
               Recruiter Portal
             </Badge>
-            <span className="hidden truncate text-xs text-ink-faint lg:inline">
-              Consent-First Evidence Evaluation — Human Review Required
+            <span className="hidden truncate text-[13px] font-medium text-ink-muted lg:inline">
+              Consent-first hiring workspace
             </span>
           </div>
 
@@ -221,7 +221,7 @@ export function RecruiterLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[10px] font-medium transition-colors',
+                    'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[13px] font-medium transition-colors',
                     isActive ? 'text-status-ok' : 'text-ink-muted hover:text-ink',
                   )
                 }
@@ -234,7 +234,7 @@ export function RecruiterLayout() {
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[10px] font-medium text-ink-muted hover:text-ink"
+            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
             aria-label="Open all recruiter sections"
           >
             <Menu className="h-4 w-4 shrink-0" />

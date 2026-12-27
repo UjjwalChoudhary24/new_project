@@ -308,7 +308,7 @@ export function MatchAICandidatePage({
                   </CardDescription>
                 </div>
                 <div className="shrink-0 rounded-xl bg-brand-soft px-3.5 py-2 text-center">
-                  <p className="text-[10px] font-medium uppercase text-brand">Estimate</p>
+                  <p className="text-[13px] font-medium uppercase text-brand">Estimate</p>
                   <p className="text-xl font-bold text-brand tabular-nums">{item.overall_score}%</p>
                 </div>
               </CardHeader>
@@ -332,7 +332,7 @@ export function MatchAICandidatePage({
                         <span className="capitalize text-ink-muted">{k.replace(/_/g, ' ')}</span>
                         <span className="font-semibold tabular-nums">{d.score}%</span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-ink-faint">{d.detail}</p>
+                      <p className="mt-0.5 text-[13px] text-ink-faint">{d.detail}</p>
                     </div>
                   ))}
                 </div>

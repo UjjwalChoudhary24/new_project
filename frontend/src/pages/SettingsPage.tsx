@@ -1,18 +1,28 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Download, Settings, Trash2 } from 'lucide-react'
+import { Bell, Download, Moon, Sun, Trash2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
-import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { apiFetch } from '@/lib/api'
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  Input,
+  useToast,
+} from '@/components/ui'
 
 export function SettingsPage() {
   const { user, accessToken, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const toast = useToast()
   const [confirmText, setConfirmText] = useState('')
-  const [msg, setMsg] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const handleExport = async () => {
     if (!accessToken) return
@@ -20,7 +30,10 @@ export function SettingsPage() {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
-    if (!res.ok) return
+    if (!res.ok) {
+      toast.error('Could not export your data.')
+      return
+    }
     const blob = new Blob([JSON.stringify(await res.json(), null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -28,107 +41,172 @@ export function SettingsPage() {
     link.download = 'hireproof_my_data.json'
     link.click()
     URL.revokeObjectURL(url)
-    setMsg('Personal data exported as JSON.')
+    toast.success('Data exported as JSON.')
   }
 
   const handleDeleteAccount = async () => {
     if (!accessToken || confirmText !== 'DELETE') return
-    const res = await apiFetch('/api/v1/auth/me', {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (res.ok) {
-      await logout()
-      navigate('/')
+    setDeleting(true)
+    try {
+      const res = await apiFetch('/api/v1/auth/me', {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (res.ok) {
+        await logout()
+        navigate('/')
+      } else {
+        toast.error('Could not delete your account.')
+      }
+    } finally {
+      setDeleting(false)
     }
   }
 
+  const notifyHref =
+    user?.account_role === 'admin'
+      ? '/admin/settings/notifications'
+      : user?.account_role === 'recruiter'
+        ? '/recruiter/settings/notifications'
+        : '/candidate/settings/notifications'
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Settings className="h-5 w-5 text-brand" />
-        <h1 className="text-xl font-semibold tracking-tight text-ink">Settings &amp; Privacy</h1>
+      <div className="space-y-1">
+        <h1 className="font-display text-[31px] leading-tight text-ink">Settings</h1>
+        <p className="max-w-[65ch] text-base text-ink-muted">
+          Manage appearance, notifications, privacy exports, and account removal.
+        </p>
       </div>
 
-      {msg && (
-        <div className="rounded-lg border border-status-ok/30 bg-status-okSoft px-3.5 py-2 text-xs text-status-ok">
-          {msg}
-        </div>
+      {/* Account */}
+      {user && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Account</CardTitle>
+            <CardDescription>Signed in as {user.email}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="font-semibold text-ink">{user.full_name}</span>
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-semibold capitalize text-brand">
+              {user.account_role}
+            </span>
+          </CardContent>
+        </Card>
       )}
 
+      {/* Appearance with visual theme previews */}
       <Card>
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
-          <CardDescription>Current theme: {theme}</CardDescription>
+          <CardDescription>Pick how HireProof AI looks on this device.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={toggleTheme}>
-            Switch to {theme === 'light' ? 'Dark' : 'Light'} Theme
-          </Button>
-          {user && (
-            <Link
-              to={
-                user.account_role === 'admin'
-                  ? '/admin/settings/notifications'
-                  : user.account_role === 'recruiter'
-                    ? '/recruiter/settings/notifications'
-                    : '/candidate/settings/notifications'
-              }
-            >
-              <Button variant="secondary" size="sm">
-                Notifications &amp; Verified Contacts
-              </Button>
-            </Link>
-          )}
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => theme === 'dark' && toggleTheme()}
+            aria-pressed={theme === 'light'}
+            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+              theme === 'light'
+                ? 'border-brand bg-brand-soft/40 shadow-clay-raised'
+                : 'border-line bg-canvas/50'
+            }`}
+          >
+            <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-clay-sm border border-[#cfd3eb] bg-[#eceefb] text-[#4438d0]">
+              <Sun className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-ink">Light — Porcelain</p>
+              <p className="text-[13px] text-ink-muted">Bright canvas, cobalt accents.</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => theme === 'light' && toggleTheme()}
+            aria-pressed={theme === 'dark'}
+            className={`flex items-center gap-3 rounded-clay-md border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+              theme === 'dark'
+                ? 'border-brand bg-brand-soft/40 shadow-clay-raised'
+                : 'border-line bg-canvas/50'
+            }`}
+          >
+            <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-clay-sm border border-[#393468] bg-[#17152e] text-[#a79fff]">
+              <Moon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-ink">Dark — Indigo Night</p>
+              <p className="text-[13px] text-ink-muted">Low-glare clay surfaces.</p>
+            </div>
+          </button>
         </CardContent>
       </Card>
 
       {!user ? (
-        <Card className="border-dashed">
-          <CardContent className="p-6 text-sm text-ink-muted">
-            <Link to="/login" className="font-medium text-brand underline">Sign in</Link> to export
-            or delete your account data.
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="Sign in to manage privacy"
+          description="Export your data or delete your account once signed in."
+          action={
+            <Link to="/login">
+              <Button size="sm">Sign in</Button>
+            </Link>
+          }
+        />
       ) : (
         <>
           <Card>
             <CardHeader>
-              <CardTitle>Export Your Data</CardTitle>
+              <CardTitle>Notifications</CardTitle>
+              <CardDescription>Choose which emails and verification codes you receive.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link to={notifyHref}>
+                <Button variant="secondary">
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  Manage notifications &amp; contacts
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Privacy &amp; data export</CardTitle>
               <CardDescription>Download your structured account and profile records as JSON.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button variant="secondary" size="sm" onClick={() => void handleExport()}>
-                <Download className="h-3.5 w-3.5" />
-                Export JSON Data
+              <Button variant="secondary" onClick={() => void handleExport()}>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Export JSON data
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="border-status-err/30">
+          <Card className="border-2 border-status-err/50">
             <CardHeader>
-              <CardTitle className="text-status-err">Danger Zone — Permanent Account Deletion</CardTitle>
+              <CardTitle className="text-status-err">Delete account</CardTitle>
               <CardDescription>
-                Deletes your account, profile, resumes, reports, grants, and all private uploaded files from disk.
+                Permanently removes your account, profile, resumes, reports, sharing grants, and
+                uploaded files. This cannot be undone.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-              <input
+            <CardContent className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
+              <Input
+                label='Type "DELETE" to confirm'
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
-                placeholder='Type "DELETE" to confirm'
-                className="h-10 w-full rounded-lg border border-line bg-canvas px-3 text-xs sm:h-9 sm:w-64"
+                placeholder="DELETE"
+                wrapperClassName="sm:w-64"
               />
               <Button
                 variant="danger"
-                size="sm"
-                className="shrink-0"
+                loading={deleting}
                 disabled={confirmText !== 'DELETE'}
                 onClick={() => void handleDeleteAccount()}
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                Permanently Delete Account
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Permanently delete account
               </Button>
             </CardContent>
           </Card>

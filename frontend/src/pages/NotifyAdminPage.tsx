@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/Dialog'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
 
@@ -15,6 +16,7 @@ export function NotifyAdminPage() {
   const [subject, setSubject] = useState('')
   const [bodyText, setBodyText] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
+  const [pendingAction, setPendingAction] = useState<{ id: string; status: 'active' | 'cancelled' } | null>(null)
   const authHeader = { Authorization: `Bearer ${accessToken}` }
 
   const { data: overview, isLoading } = useQuery({
@@ -70,21 +72,7 @@ export function NotifyAdminPage() {
     }
   }
 
-  const setStatus = async (id: string, status: string) => {
-    if (
-      status === 'active' &&
-      !window.confirm(
-        'Activate this campaign? Only opted-in, non-unsubscribed users will be eligible.',
-      )
-    ) {
-      return
-    }
-    if (
-      status === 'cancelled' &&
-      !window.confirm('Cancel this campaign permanently? Cancelled campaigns cannot be resumed.')
-    ) {
-      return
-    }
+  const applyCampaignStatus = async (id: string, status: string) => {
     await apiFetch(`/api/v1/notify/admin/campaigns/${id}`, {
       method: 'PATCH',
       credentials: 'include',
@@ -92,6 +80,14 @@ export function NotifyAdminPage() {
       body: JSON.stringify({ status }),
     })
     await qc.invalidateQueries({ queryKey: ['notify-admin-campaigns'] })
+  }
+
+  const setStatus = async (id: string, status: string) => {
+    if (status === 'active' || status === 'cancelled') {
+      setPendingAction({ id, status })
+      return
+    }
+    await applyCampaignStatus(id, status)
   }
 
   const runWorkerNow = async () => {
@@ -229,6 +225,23 @@ export function NotifyAdminPage() {
           ))}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={pendingAction !== null}
+        onOpenChange={(open) => !open && setPendingAction(null)}
+        title={pendingAction?.status === 'active' ? 'Activate campaign?' : 'Cancel campaign?'}
+        description={
+          pendingAction?.status === 'active'
+            ? 'Only opted-in, non-unsubscribed users will receive emails.'
+            : 'Cancelled campaigns cannot be resumed.'
+        }
+        confirmLabel={pendingAction?.status === 'active' ? 'Activate' : 'Cancel campaign'}
+        tone={pendingAction?.status === 'active' ? 'primary' : 'danger'}
+        onConfirm={async () => {
+          if (pendingAction) await applyCampaignStatus(pendingAction.id, pendingAction.status)
+          setPendingAction(null)
+        }}
+      />
     </div>
   )
 }

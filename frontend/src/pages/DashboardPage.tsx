@@ -2,23 +2,28 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowRight,
-  Briefcase,
   CheckCircle2,
-  Compass,
+  ChevronRight,
   ExternalLink,
-  FileSearch,
-  FileText,
   Map,
   ShieldCheck,
   Sparkles,
-  UserCircle,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { apiFetch } from '@/lib/api'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  ScoreRing,
+  Skeleton,
+  SkillPiece,
+} from '@/components/ui'
 
 interface DashboardSummary {
   profile_completion: number
@@ -56,25 +61,35 @@ interface DashboardSummary {
   }>
 }
 
-const APP_STATUS_GROUPS = [
-  { key: 'applied', label: 'Applied', tone: 'brand' as const },
-  { key: 'screening', label: 'Under Review', tone: 'warn' as const },
-  { key: 'interview', label: 'Interview', tone: 'ok' as const },
-  { key: 'offer', label: 'Offer', tone: 'ok' as const },
-  { key: 'rejected', label: 'Rejected', tone: 'err' as const },
+function getNextStepHref(suggestion: string): string {
+  const s = suggestion.toLowerCase()
+  if (s.includes('github') || s.includes('hugging') || s.includes('proof') || s.includes('verify')) {
+    return '/candidate/skill-proof'
+  }
+  if (s.includes('resume')) return '/candidate/resumes'
+  if (s.includes('document') || s.includes('upload')) return '/candidate/documents'
+  if (s.includes('job') || s.includes('analyz')) return '/candidate/job-guidance'
+  return '/candidate/profile'
+}
+
+const FUNNEL_STAGES = [
+  { key: 'applied', label: 'Applied' },
+  { key: 'screening', label: 'Review' },
+  { key: 'interview', label: 'Interview' },
+  { key: 'offer', label: 'Offer' },
 ]
 
 export function DashboardPage() {
   const { user, accessToken } = useAuth()
 
-  const { data: summary, isLoading } = useQuery({
+  const { data: summary, isLoading, isError, refetch } = useQuery({
     queryKey: ['dashboard-summary', user?.id],
     queryFn: async (): Promise<DashboardSummary> => {
       const res = await apiFetch('/api/v1/dashboard/summary', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
-      if (!res.ok) throw new Error('Unable to load your career dashboard.')
+      if (!res.ok) throw new Error('Unable to load your dashboard.')
       return (await res.json()) as DashboardSummary
     },
     enabled: Boolean(user && accessToken),
@@ -82,366 +97,374 @@ export function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-xl" />
-          ))}
+      <div className="space-y-6">
+        <Skeleton className="h-36 w-full rounded-clay-lg" />
+        <Skeleton className="h-20 w-full rounded-clay-md" />
+        <Skeleton className="h-32 w-full rounded-clay-md" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Skeleton className="h-44 w-full rounded-clay-md" />
+          <Skeleton className="h-44 w-full rounded-clay-md" />
         </div>
-        <Skeleton className="h-48 w-full rounded-xl" />
       </div>
     )
   }
 
-  const completion = summary?.profile_completion ?? 0
-  const statusCounts = summary?.application_status_counts ?? {}
-  const otherStatusCount = Object.entries(statusCounts)
-    .filter(([k]) => !APP_STATUS_GROUPS.some((g) => g.key === k))
-    .reduce((sum, [, v]) => sum + v, 0)
+  if (isError || !summary) {
+    return (
+      <EmptyState
+        title="Could not load your dashboard"
+        description="Check your connection and try again."
+        action={
+          <Button variant="secondary" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        }
+      />
+    )
+  }
+
+  const isBrandNew =
+    summary.skills_count === 0 &&
+    summary.documents_count === 0 &&
+    summary.resumes_count === 0 &&
+    summary.applications_count === 0
+
+  const topSuggestion = summary.profile_suggestions[0]
+  const nextStepLabel =
+    topSuggestion ??
+    (summary.skill_proof_accounts_count === 0
+      ? 'Link a GitHub project to prove your skills'
+      : summary.resumes_count === 0
+        ? 'Create your first tailored resume'
+        : 'Keep exploring matched roles')
+  const nextStepHref = topSuggestion
+    ? getNextStepHref(topSuggestion)
+    : summary.skill_proof_accounts_count === 0
+      ? '/candidate/skill-proof'
+      : summary.resumes_count === 0
+        ? '/candidate/resumes'
+        : '/candidate/job-discovery'
+
+  const statusCounts = summary.application_status_counts ?? {}
+  const rejectedCount = statusCounts.rejected ?? 0
+  const hasSkills = summary.existing_skills.length > 0 || summary.missing_skills.length > 0
+
+  const checklist = [
+    {
+      done: summary.skills_count > 0,
+      title: 'Add your skills & projects',
+      href: '/candidate/profile',
+    },
+    {
+      done: summary.documents_count > 0,
+      title: 'Upload an existing resume (PDF or DOCX)',
+      href: '/candidate/documents',
+    },
+    {
+      done: summary.skill_proof_accounts_count > 0,
+      title: 'Link GitHub or Hugging Face to prove skills',
+      href: '/candidate/skill-proof',
+    },
+    {
+      done: summary.resumes_count > 0,
+      title: 'Build a job-ready resume draft',
+      href: '/candidate/resumes',
+    },
+  ]
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <Card className="border-brand/20 bg-gradient-to-br from-surface to-brand-soft/40">
-        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+      {/* Top hero: greeting + single completion ScoreRing */}
+      <Card variant="hero">
+        <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            <h1 className="font-display text-[31px] leading-tight tracking-tight text-ink sm:text-[39px]">
               Welcome back, {user?.full_name || 'Candidate'}
             </h1>
-            <p className="text-sm text-ink-muted">
-              Build a stronger job-ready profile, tailor your resume honestly, and track every step
-              toward your next offer.
+            <p className="max-w-[60ch] text-base text-ink-muted">
+              Turn claimed skills into verified proof, apply with tailored resumes, and track every
+              response in one place.
             </p>
-            {summary && summary.target_roles.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {summary.target_roles.map((r) => (
-                  <Badge key={r} tone="brand">{r}</Badge>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {summary.target_roles.map((role) => (
+                <Badge key={role} tone="brand">
+                  {role}
+                </Badge>
+              ))}
+              {summary.latest_compatibility_estimate !== null && (
+                <Badge tone="ok" className="tabular-nums">
+                  Latest match: {summary.latest_compatibility_estimate}%
+                </Badge>
+              )}
+            </div>
           </div>
 
-          <div className="w-full shrink-0 space-y-1.5 sm:w-56">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-ink-muted">Profile Completion</span>
-              <span className="font-semibold text-ink tabular-nums">{completion}%</span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-subtle">
-              <div
-                className="h-full rounded-full bg-brand transition-all duration-300"
-                style={{ width: `${completion}%` }}
-              />
-            </div>
+          <div className="flex shrink-0 items-center justify-start sm:justify-end">
             <Link
               to="/candidate/profile"
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              aria-label={`Profile completion ${summary.profile_completion}%. Go to profile.`}
             >
-              Update profile
-              <ArrowRight className="h-3 w-3" />
+              <ScoreRing
+                value={summary.profile_completion}
+                size={124}
+                stroke={15}
+                tone={summary.profile_completion >= 80 ? 'ok' : 'brand'}
+                label="Profile ready"
+              />
             </Link>
           </div>
         </CardContent>
       </Card>
 
-      {/* Career Overview KPIs */}
-      {summary && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs text-ink-muted">Profile Completion</p>
-              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">
-                {summary.profile_completion}%
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs text-ink-muted">Resumes Created</p>
-              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">
-                {summary.resumes_count}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs text-ink-muted">Applications</p>
-              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">
-                {summary.applications_count}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs text-ink-muted">Jobs Analyzed</p>
-              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">
-                {summary.target_jobs_count}
-              </p>
-            </CardContent>
-          </Card>
-          <Card className="col-span-2 lg:col-span-1">
-            <CardContent className="p-4">
-              <p className="text-xs text-ink-muted">Resume Compatibility</p>
-              <p className="mt-1 text-2xl font-bold text-brand tabular-nums">
-                {summary.latest_compatibility_estimate !== null
-                  ? `${summary.latest_compatibility_estimate}%`
-                  : '—'}
-              </p>
-            </CardContent>
-          </Card>
+      {/* Single prominent next step */}
+      <Link
+        to={nextStepHref}
+        className="group flex min-h-[60px] items-center justify-between gap-4 rounded-clay-md bg-brand px-5 py-4 text-brand-foreground shadow-clay-raised transition-all hover:bg-brand-hover active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium opacity-90">Next best step</p>
+            <p className="truncate text-base font-bold">{nextStepLabel}</p>
+          </div>
         </div>
-      )}
+        <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+      </Link>
 
-      {/* Resume & Profile + Suggestions */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/* New user 4-step checklist instead of zeros */}
+      {isBrandNew && (
         <Card>
           <CardHeader>
-            <CardTitle>Resume &amp; Profile Actions</CardTitle>
-            <CardDescription>Quick shortcuts to strengthen your next application.</CardDescription>
+            <CardTitle>Get started in four quick steps</CardTitle>
+            <CardDescription>Complete these to unlock proof checks and tailored matches.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-2.5 sm:grid-cols-3">
-            <Link to="/candidate/resumes" className="block">
-              <div className="h-full rounded-lg border border-line bg-canvas p-3.5 transition-colors hover:border-brand/50">
-                <FileText className="h-4 w-4 text-brand" />
-                <p className="mt-2 text-xs font-semibold text-ink">Resume Builder</p>
-                <p className="mt-0.5 text-[11px] text-ink-muted">Build &amp; export ATS PDFs.</p>
+          <CardContent className="grid gap-2.5 sm:grid-cols-2">
+            {checklist.map((step, i) => (
+              <Link
+                key={step.title}
+                to={step.href}
+                className="flex min-h-[52px] items-center gap-3 rounded-clay-sm border border-line bg-canvas/60 px-3.5 py-2.5 transition-colors hover:border-brand/50"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-raw text-[13px] font-bold text-raw-ink">
+                  {step.done ? <CheckCircle2 className="h-4 w-4 text-status-ok" /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{step.title}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Skill shelf: clay states */}
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle>Skill shelf</CardTitle>
+            <CardDescription>
+              Fired pieces are backed by evidence. Claimed pieces need proof. Hollow moulds are gaps.
+            </CardDescription>
+          </div>
+          <Link to="/candidate/skill-proof">
+            <Button variant="secondary" size="sm">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Open skill proof
+            </Button>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {!hasSkills ? (
+            <EmptyState
+              title="No skills on your shelf yet"
+              description="Add skills in your profile or analyze a job description to see what you need."
+              action={
+                <Link to="/candidate/profile">
+                  <Button size="sm">Add skills</Button>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="flex flex-wrap gap-2.5">
+              {summary.existing_skills.map((skill) => (
+                <Link key={`have-${skill.name}`} to="/candidate/skill-proof">
+                  <SkillPiece
+                    name={skill.name}
+                    state={skill.proof_status === 'verified' ? 'verified' : 'claimed'}
+                  />
+                </Link>
+              ))}
+              {summary.missing_skills.map((skill) => (
+                <Link key={`miss-${skill}`} to="/candidate/roadmap">
+                  <SkillPiece name={skill} state="missing" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Compact application funnel strip */}
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle>Applications</CardTitle>
+            <CardDescription className="tabular-nums">
+              {summary.applications_count} total tracked
+              {rejectedCount > 0 ? ` · ${rejectedCount} closed` : ''}
+            </CardDescription>
+          </div>
+          <Link to="/candidate/applications">
+            <Button variant="secondary" size="sm">
+              Open board
+            </Button>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {FUNNEL_STAGES.map((stage, idx) => (
+              <div key={stage.key} className="flex items-center gap-2 sm:gap-3">
+                <div className="flex min-w-[96px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/60 px-3.5 py-2.5">
+                  <span className="text-[13px] font-semibold text-ink-muted">{stage.label}</span>
+                  <span className="tabular-nums text-lg font-bold text-ink">
+                    {statusCounts[stage.key] ?? 0}
+                  </span>
+                </div>
+                {idx < FUNNEL_STAGES.length - 1 && (
+                  <ChevronRight className="hidden h-4 w-4 text-ink-faint sm:block" aria-hidden="true" />
+                )}
               </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Roadmap progress + Recent activity */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+            <div>
+              <CardTitle>Roadmap progress</CardTitle>
+              <CardDescription>Weekly steps to close your skill gaps.</CardDescription>
+            </div>
+            <Link to="/candidate/roadmap">
+              <Button variant="secondary" size="sm">
+                <Map className="h-4 w-4" aria-hidden="true" />
+                View path
+              </Button>
             </Link>
-            <Link to="/candidate/resume-analyzer" className="block">
-              <div className="h-full rounded-lg border border-line bg-canvas p-3.5 transition-colors hover:border-brand/50">
-                <FileSearch className="h-4 w-4 text-brand" />
-                <p className="mt-2 text-xs font-semibold text-ink">Resume Analyzer</p>
-                <p className="mt-0.5 text-[11px] text-ink-muted">Spot skill &amp; keyword gaps.</p>
+          </CardHeader>
+          <CardContent>
+            {summary.active_roadmap_progress !== null ? (
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-sm font-semibold text-ink">Active career roadmap</span>
+                  <span className="font-display text-[28px] leading-none text-brand tabular-nums">
+                    {summary.active_roadmap_progress}%
+                  </span>
+                </div>
+                <div className="h-3.5 w-full overflow-hidden rounded-full bg-raw shadow-clay-pressed">
+                  <div
+                    className="h-full rounded-full bg-status-ok transition-all duration-500"
+                    style={{ width: `${summary.active_roadmap_progress}%` }}
+                  />
+                </div>
               </div>
-            </Link>
-            <Link to="/candidate/job-guidance" className="block">
-              <div className="h-full rounded-lg border border-line bg-canvas p-3.5 transition-colors hover:border-brand/50">
-                <Compass className="h-4 w-4 text-brand" />
-                <p className="mt-2 text-xs font-semibold text-ink">Job Guidance</p>
-                <p className="mt-0.5 text-[11px] text-ink-muted">Compare roles to profile.</p>
-              </div>
-            </Link>
+            ) : (
+              <EmptyState
+                title="No active roadmap"
+                description="Generate a weekly plan tailored to your missing skills."
+                action={
+                  <Link to="/candidate/roadmap">
+                    <Button size="sm">Create roadmap</Button>
+                  </Link>
+                }
+              />
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Profile Improvement Suggestions</CardTitle>
-            <CardDescription>Based on what is currently missing in your profile.</CardDescription>
+            <CardTitle>Recent activity</CardTitle>
+            <CardDescription>Your latest resumes, analyses, and updates.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2 text-xs">
-            {summary && summary.profile_suggestions.length === 0 ? (
-              <div className="flex items-center gap-2 rounded-lg border border-status-ok/30 bg-status-okSoft p-3 text-status-ok">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>Your core profile sections are complete. Keep your projects fresh!</span>
-              </div>
+          <CardContent className="space-y-2">
+            {summary.recent_activity.length === 0 ? (
+              <EmptyState
+                title="No recent activity yet"
+                description="Actions across your profile, resumes, and applications appear here."
+              />
             ) : (
-              (summary?.profile_suggestions ?? []).map((tip, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5"
+              summary.recent_activity.map((ev, i) => (
+                <Link
+                  key={`${ev.type}-${i}`}
+                  to={ev.href}
+                  className="flex min-h-[48px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/60 px-3.5 py-2.5 text-sm transition-colors hover:border-brand/50"
                 >
-                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
-                  <span className="text-ink">{tip}</span>
-                </div>
+                  <span className="min-w-0 truncate font-semibold text-ink">{ev.title}</span>
+                  <span className="shrink-0 tabular-nums text-[13px] text-ink-faint">
+                    {ev.timestamp.slice(0, 10)}
+                  </span>
+                </Link>
               ))
             )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Application Tracking + Skill Development */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
-            <div>
-              <CardTitle>Application Tracking</CardTitle>
-              <CardDescription>Live summary of your job applications.</CardDescription>
-            </div>
-            <Link to="/candidate/applications">
-              <Button variant="secondary" size="sm">
-                <Briefcase className="h-3.5 w-3.5" />
-                View All
-              </Button>
-            </Link>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {APP_STATUS_GROUPS.map((g) => (
-                <div key={g.key} className="rounded-lg border border-line bg-canvas p-3">
-                  <Badge tone={g.tone}>{g.label}</Badge>
-                  <p className="mt-1.5 text-xl font-bold text-ink tabular-nums">
-                    {statusCounts[g.key] ?? 0}
-                  </p>
-                </div>
-              ))}
-              <div className="rounded-lg border border-line bg-canvas p-3">
-                <Badge tone="neutral">Other</Badge>
-                <p className="mt-1.5 text-xl font-bold text-ink tabular-nums">
-                  {otherStatusCount}
-                </p>
-              </div>
-            </div>
-            {summary && summary.applications_count === 0 && (
-              <p className="text-xs text-ink-muted">
-                No applications logged yet. Track your first application to monitor response rates.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
-            <div>
-              <CardTitle>Skill Development</CardTitle>
-              <CardDescription>Your claimed skills, gaps, and learning progress.</CardDescription>
-            </div>
-            <div className="flex gap-1.5">
-              <Link to="/candidate/skill-proof">
-                <Button variant="secondary" size="sm">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Proof
-                </Button>
-              </Link>
-              <Link to="/candidate/roadmap">
-                <Button variant="secondary" size="sm">
-                  <Map className="h-3.5 w-3.5" />
-                  Roadmap
-                </Button>
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-xs">
-            <div>
-              <p className="mb-1.5 font-semibold text-ink">
-                Your Skills ({summary?.skills_count ?? 0})
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {(!summary || summary.existing_skills.length === 0) && (
-                  <span className="text-ink-muted">
-                    Add skills in your{' '}
-                    <Link to="/candidate/profile" className="text-brand underline">
-                      Profile
-                    </Link>
-                    .
-                  </span>
-                )}
-                {summary?.existing_skills.map((s) => (
-                  <Badge key={s.name} tone={s.proof_status === 'verified' ? 'ok' : 'neutral'}>
-                    {s.name}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-1.5 font-semibold text-status-err">
-                Skills to Build (from your latest reports)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {(!summary || summary.missing_skills.length === 0) && (
-                  <span className="text-ink-muted">
-                    Analyze a target job or resume to surface missing skills.
-                  </span>
-                )}
-                {summary?.missing_skills.map((s) => (
-                  <Badge key={s} tone="err">{s}</Badge>
-                ))}
-              </div>
-            </div>
-
-            {summary && summary.active_roadmap_progress !== null && (
-              <div className="space-y-1 rounded-lg border border-line bg-canvas p-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-ink">Active Career Roadmap</span>
-                  <span className="font-semibold text-brand tabular-nums">
-                    {summary.active_roadmap_progress}%
-                  </span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
-                  <div
-                    className="h-full rounded-full bg-brand"
-                    style={{ width: `${summary.active_roadmap_progress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Job Discovery + Recent Activity */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
-            <div>
-              <CardTitle>Recently Added Jobs</CardTitle>
-              <CardDescription>Open roles synced from authorized boards or submitted URLs.</CardDescription>
-            </div>
-            <Link to="/candidate/job-discovery">
-              <Button variant="secondary" size="sm">Explore Jobs</Button>
-            </Link>
-          </CardHeader>
-          <CardContent className="space-y-2 text-xs">
-            {(!summary || summary.recent_jobs.length === 0) && (
-              <p className="text-ink-muted">
-                No jobs listed yet. Visit Job Discovery to sync boards or save a job URL.
-              </p>
-            )}
-            {summary?.recent_jobs.map((job) => (
+      {/* Recently added jobs */}
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle>Recently added jobs</CardTitle>
+            <CardDescription>Open roles synced from authorized job boards.</CardDescription>
+          </div>
+          <Link to="/candidate/job-discovery">
+            <Button variant="secondary" size="sm">
+              Explore jobs
+            </Button>
+          </Link>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {summary.recent_jobs.length === 0 ? (
+            <EmptyState
+              title="No jobs synced yet"
+              description="Open Job Discovery to pull public roles or paste a job URL."
+              action={
+                <Link to="/candidate/job-discovery">
+                  <Button size="sm">Find jobs</Button>
+                </Link>
+              }
+            />
+          ) : (
+            summary.recent_jobs.map((job) => (
               <div
                 key={job.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas p-3"
+                className="flex min-h-[56px] items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas/60 px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{job.title}</p>
-                  <p className="truncate text-ink-muted">
+                  <p className="truncate text-sm font-semibold text-ink">{job.title}</p>
+                  <p className="truncate text-[13px] text-ink-muted">
                     {job.company_name}
-                    {job.location ? ` • ${job.location}` : ''}
-                    {job.work_mode ? ` • ${job.work_mode}` : ''}
+                    {job.location ? ` · ${job.location}` : ''}
+                    {job.work_mode ? ` · ${job.work_mode}` : ''}
                   </p>
                 </div>
                 <a
                   href={job.apply_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="shrink-0 p-1.5 text-brand hover:opacity-80"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-clay-sm text-brand hover:bg-brand-soft"
                   aria-label={`Open ${job.title}`}
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Your latest resumes, job analyses, applications, and reports.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2 text-xs">
-            {(!summary || summary.recent_activity.length === 0) && (
-              <div className="flex items-center gap-2 rounded-lg border border-dashed border-line p-4 text-ink-muted">
-                <UserCircle className="h-4 w-4 shrink-0" />
-                <span>Start by completing your profile or creating your first resume.</span>
-              </div>
-            )}
-            {summary?.recent_activity.map((ev, i) => (
-              <Link
-                key={`${ev.type}-${i}`}
-                to={ev.href}
-                className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas p-3 transition-colors hover:border-brand/40"
-              >
-                <span className="min-w-0 truncate font-medium text-ink">{ev.title}</span>
-                <span className="shrink-0 text-[11px] text-ink-faint tabular-nums">
-                  {ev.timestamp.slice(0, 10)}
-                </span>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

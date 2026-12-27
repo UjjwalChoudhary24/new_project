@@ -25,7 +25,7 @@ export function SystemStatusCard() {
         <div className="min-w-0">
           <CardTitle>Live System &amp; Integration Status</CardTitle>
           <CardDescription>
-            Fetched directly from <code className="inline-block whitespace-nowrap rounded bg-subtle px-1 py-0.5 text-[11px]">GET /api/v1/health/ready</code>. No mocked data.
+            Fetched directly from <code className="inline-block whitespace-nowrap rounded bg-subtle px-1 py-0.5 text-[13px]">GET /api/v1/health/ready</code>. No mocked data.
           </CardDescription>
         </div>
         <Button

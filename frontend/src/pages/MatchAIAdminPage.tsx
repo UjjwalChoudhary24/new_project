@@ -38,7 +38,7 @@ export function MatchAIAdminPage() {
       {data && (
         <Card>
           <CardHeader>
-            <CardTitle>Deterministic Engine Formula</CardTitle>
+            <CardTitle>Matching formula</CardTitle>
             <CardDescription>{String(data.formula_version)}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
