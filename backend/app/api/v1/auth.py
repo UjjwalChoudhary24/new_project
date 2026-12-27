@@ -47,14 +47,23 @@ register_verify_ip_limiter = SlidingWindowRateLimiter(max_requests=25, window_se
 register_verify_email_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=300)
 
 
+def _cookie_security_attrs() -> tuple[bool, str]:
+    settings = get_settings()
+    samesite = settings.auth_cookie_samesite
+    # Browsers require Secure=True whenever SameSite=None (cross-origin deployments).
+    secure = settings.environment in {"staging", "production"} or samesite == "none"
+    return secure, samesite
+
+
 def _set_refresh_cookie(response: Response, raw_token: str) -> None:
     settings = get_settings()
+    secure, samesite = _cookie_security_attrs()
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
         value=raw_token,
         httponly=True,
-        secure=settings.environment in {"staging", "production"},
-        samesite="lax",
+        secure=secure,
+        samesite=samesite,
         max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
         path=f"{settings.api_v1_prefix}/auth",
     )
@@ -62,9 +71,13 @@ def _set_refresh_cookie(response: Response, raw_token: str) -> None:
 
 def _clear_refresh_cookie(response: Response) -> None:
     settings = get_settings()
+    secure, samesite = _cookie_security_attrs()
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
         path=f"{settings.api_v1_prefix}/auth",
+        httponly=True,
+        secure=secure,
+        samesite=samesite,
     )
 
 

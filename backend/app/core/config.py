@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("dev-only-change-before-production")
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
+    auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
     # API Docs lock (HTTP Basic Auth for /docs, /redoc, /openapi.json — fails closed when unset)
     docs_auth_enabled: bool = True
