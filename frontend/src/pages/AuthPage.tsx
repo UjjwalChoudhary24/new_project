@@ -308,7 +308,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className="min-h-[100dvh] bg-transparent text-ink">
       {/* Zero top header bar — brand, home, theme toggle & auth switch sit in bottom capsule */}
-      <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 pb-32 pt-8 sm:pt-14 lg:grid-cols-12">
+      <main className="mx-auto grid max-w-5xl items-center gap-8 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-8 sm:gap-10 sm:px-6 sm:pt-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Card variant="hero">
             <CardHeader>

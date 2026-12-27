@@ -236,7 +236,7 @@ export function NotifySettingsPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             {group.items.map((item) => (
-              <label key={item.key} className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5">
+              <label key={item.key} className="flex cursor-pointer items-center justify-between gap-3 rounded-clay-sm border border-line bg-canvas px-4 py-3">
                 <span className="text-ink">{item.label}</span>
                 <input
                   type="checkbox"

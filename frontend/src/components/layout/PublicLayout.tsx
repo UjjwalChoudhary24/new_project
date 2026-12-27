@@ -150,9 +150,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       {/* Zero top header bar — pure open canvas from pixel 0 */}
       <main className="flex-1">{children}</main>
 
-      {/* Rich 4-column footer with clearance for the floating bottom capsule */}
-      <footer className="mt-16 border-t border-line/70 bg-surface/75 pb-28 pt-12">
-        <div className="mx-auto max-w-[1120px] px-4 md:px-6">
+      {/* Rich 4-column footer with safe-area clearance for the floating bottom capsule */}
+      <footer className="mt-14 border-t border-line/70 bg-surface/75 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-10 sm:mt-16 sm:pt-12">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="space-y-3 md:col-span-4">
               <Link to="/" className="inline-flex items-center gap-3 text-ink">

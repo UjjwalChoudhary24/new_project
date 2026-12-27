@@ -482,7 +482,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
                   </span>
                 </div>
                 {p.comments.map((c) => (
-                  <div key={c.id} className="rounded bg-subtle px-2.5 py-1.5">
+                  <div key={c.id} className="rounded-clay-sm bg-subtle px-3 py-2">
                     <span className="font-semibold text-ink">{c.author_name}: </span>
                     <span className="text-ink-muted">{c.body}</span>
                   </div>
@@ -696,7 +696,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
           <Card className="lg:col-span-2">
             <CardHeader><CardTitle>Direct Messages</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-[14px]">
-              <div data-lenis-prevent className="max-h-72 space-y-2 overflow-y-auto rounded-clay-sm border border-line bg-canvas p-3">
+              <div data-lenis-prevent className="max-h-72 space-y-2.5 overflow-y-auto rounded-clay-sm border border-line bg-canvas p-3.5">
                 {messages?.map((m) => (
                   <div key={m.id} className={`flex ${m.is_mine ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[80%] rounded-lg px-3 py-2 ${m.is_mine ? 'bg-brand text-brand-foreground' : 'bg-subtle text-ink'}`}>

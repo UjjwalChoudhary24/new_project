@@ -103,8 +103,8 @@ const FAQS = [
 export function TeamPage() {
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden pt-10 sm:pt-16">
-        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
+      <section className="relative overflow-hidden pt-8 sm:pt-16">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center sm:px-6">
           <Badge tone="brand" className="mb-4 px-3.5 py-1 text-[13px] font-extrabold">
             Our team
           </Badge>
@@ -119,7 +119,7 @@ export function TeamPage() {
         <Hills className="mt-10 sm:mt-12" />
       </section>
 
-      <div className="mx-auto max-w-[1040px] space-y-12 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[1040px] space-y-10 px-4 pt-10 sm:space-y-12 sm:px-6 sm:pt-12">
         <div className="grid gap-5 md:grid-cols-3">
           {TEAM.map((m) => (
             <Card key={m.name}>
@@ -141,7 +141,7 @@ export function TeamPage() {
         </div>
 
         <Card variant="hero" className="text-center">
-          <CardContent className="flex flex-col items-center gap-3 py-9">
+          <CardContent className="flex flex-col items-center gap-3 px-5 py-8 sm:px-8 sm:py-9">
             <Users className="h-7 w-7 text-brand" aria-hidden="true" />
             <h2 className="font-display text-[28px] text-ink">Our shared vision</h2>
             <p className="max-w-[58ch] text-[16px] text-ink-muted">
@@ -221,8 +221,8 @@ export function PricingPage() {
 
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden pt-10 sm:pt-16">
-        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
+      <section className="relative overflow-hidden pt-8 sm:pt-16">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center sm:px-6">
           <Badge tone="brand" className="mb-4 px-3.5 py-1 text-[13px] font-extrabold">
             Pricing
           </Badge>
@@ -237,7 +237,7 @@ export function PricingPage() {
         <Hills className="mt-10 sm:mt-12" />
       </section>
 
-      <div className="mx-auto max-w-[1120px] px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[1120px] px-4 pt-10 sm:px-6 sm:pt-12">
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {tiers.map((tier) => (
             <Card key={tier.name} className="flex flex-col">
@@ -272,8 +272,8 @@ export function PricingPage() {
 export function FaqPage() {
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden pt-10 sm:pt-16">
-        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
+      <section className="relative overflow-hidden pt-8 sm:pt-16">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center sm:px-6">
           <Badge tone="brand" className="mb-4 px-3.5 py-1 text-[13px] font-extrabold">
             FAQs
           </Badge>
@@ -287,7 +287,7 @@ export function FaqPage() {
         <Hills className="mt-10 sm:mt-12" />
       </section>
 
-      <div className="mx-auto max-w-[820px] space-y-3 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[820px] space-y-3 px-4 pt-10 sm:px-6 sm:pt-12">
         {FAQS.map((item) => (
           <details
             key={item.q}
@@ -342,8 +342,8 @@ export function ContactPage() {
 
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden pt-10 sm:pt-16">
-        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
+      <section className="relative overflow-hidden pt-8 sm:pt-16">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center sm:px-6">
           <Badge tone="brand" className="mb-4 px-3.5 py-1 text-[13px] font-extrabold">
             Contact
           </Badge>
@@ -359,7 +359,7 @@ export function ContactPage() {
         <Hills className="mt-10 sm:mt-12" />
       </section>
 
-      <div className="mx-auto grid max-w-[1040px] gap-6 px-4 pt-12 md:px-6 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1040px] gap-6 px-4 pt-10 sm:px-6 sm:pt-12 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
           {categories.map((c) => {
             const Icon = c.icon
@@ -529,8 +529,8 @@ export function LegalPage({ doc }: { doc: LegalDocKey }) {
   const data = LEGAL_DOCS[doc]
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden pt-10 sm:pt-16">
-        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
+      <section className="relative overflow-hidden pt-8 sm:pt-16">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center sm:px-6">
           <Badge tone="neutral" className="mb-4 px-3.5 py-1 text-[13px] font-extrabold">
             Trust &amp; Legal
           </Badge>
@@ -542,7 +542,7 @@ export function LegalPage({ doc }: { doc: LegalDocKey }) {
         <Hills className="mt-10 sm:mt-12" />
       </section>
 
-      <div className="mx-auto max-w-[820px] space-y-4 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[820px] space-y-4 px-4 pt-10 sm:px-6 sm:pt-12">
         <Card className="border-2 border-dashed border-edge bg-surface/80">
           <CardContent className="p-5 text-[14px] text-ink-muted">
             Note: These policies summarize platform safeguards and should undergo formal legal

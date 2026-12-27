@@ -232,7 +232,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   if (!user || !accessToken) {
     return (
       <Card className="border-dashed">
-        <CardContent className="flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div className="space-y-1.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
               <Lock className="h-5 w-5" />
@@ -251,7 +251,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   if (user.account_role !== 'admin') {
     return (
       <Card className="border-status-err/30">
-        <CardContent className="p-8 text-center">
+        <CardContent className="p-6 text-center sm:p-8">
           <Shield className="mx-auto h-8 w-8 text-status-err" />
           <h1 className="mt-3 text-base font-semibold text-ink">Access Denied (403)</h1>
           <p className="mt-1 text-xs text-ink-muted">
@@ -451,12 +451,12 @@ export function AdminPage({ section }: { section?: AdminTab }) {
       {overview && tab === 'overview' && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-            <Card><CardContent className="p-4"><p className="text-xs text-ink-muted">Total Users</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.users.total}</p></CardContent></Card>
-            <Card><CardContent className="p-4"><p className="text-xs text-ink-muted">Candidates</p><p className="mt-1 text-2xl font-bold text-brand tabular-nums">{overview.users.candidates}</p></CardContent></Card>
-            <Card><CardContent className="p-4"><p className="text-xs text-ink-muted">Recruiters</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.users.recruiters}</p></CardContent></Card>
-            <Card><CardContent className="p-4"><p className="text-xs text-ink-muted">Companies</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.activity.companies ?? 0}</p></CardContent></Card>
-            <Card><CardContent className="p-4"><p className="text-xs text-ink-muted">Jobs</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.activity.job_listings ?? 0}</p></CardContent></Card>
-            <Card><CardContent className="p-4"><p className="text-xs text-ink-muted">Applications</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.activity.applications_logged ?? 0}</p></CardContent></Card>
+            <Card><CardContent className="p-4 sm:p-5"><p className="text-xs text-ink-muted">Total Users</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.users.total}</p></CardContent></Card>
+            <Card><CardContent className="p-4 sm:p-5"><p className="text-xs text-ink-muted">Candidates</p><p className="mt-1 text-2xl font-bold text-brand tabular-nums">{overview.users.candidates}</p></CardContent></Card>
+            <Card><CardContent className="p-4 sm:p-5"><p className="text-xs text-ink-muted">Recruiters</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.users.recruiters}</p></CardContent></Card>
+            <Card><CardContent className="p-4 sm:p-5"><p className="text-xs text-ink-muted">Companies</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.activity.companies ?? 0}</p></CardContent></Card>
+            <Card><CardContent className="p-4 sm:p-5"><p className="text-xs text-ink-muted">Jobs</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.activity.job_listings ?? 0}</p></CardContent></Card>
+            <Card><CardContent className="p-4 sm:p-5"><p className="text-xs text-ink-muted">Applications</p><p className="mt-1 text-2xl font-bold tabular-nums">{overview.activity.applications_logged ?? 0}</p></CardContent></Card>
           </div>
 
           <Card>

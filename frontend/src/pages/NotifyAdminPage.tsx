@@ -150,25 +150,25 @@ export function NotifyAdminPage() {
       {overview && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
-            <CardContent className="p-4 text-xs">
+            <CardContent className="p-4 text-xs sm:p-5">
               <p className="text-ink-muted">Email Provider</p>
               <p className="mt-1 font-semibold capitalize text-ink">{overview.email_provider.provider}</p>
-              <Badge tone={overview.email_provider.configured ? 'ok' : 'warn'} className="mt-1">
+              <Badge tone={overview.email_provider.configured ? 'ok' : 'warn'} className="mt-1.5">
                 {overview.email_provider.configured ? 'Configured' : 'Key Not Set'}
               </Badge>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-xs">
+            <CardContent className="p-4 text-xs sm:p-5">
               <p className="text-ink-muted">SMS Provider</p>
               <p className="mt-1 font-semibold capitalize text-ink">{overview.sms_provider.provider}</p>
-              <Badge tone={overview.sms_provider.configured ? 'ok' : 'warn'} className="mt-1">
+              <Badge tone={overview.sms_provider.configured ? 'ok' : 'warn'} className="mt-1.5">
                 {overview.sms_provider.configured ? 'Configured' : 'Key Not Set'}
               </Badge>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-xs">
+            <CardContent className="p-4 text-xs sm:p-5">
               <p className="text-ink-muted">Sent / Failed</p>
               <p className="mt-1 text-xl font-bold tabular-nums text-ink">
                 {overview.delivery_stats.sent} / {overview.delivery_stats.failed}
@@ -176,7 +176,7 @@ export function NotifyAdminPage() {
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-xs">
+            <CardContent className="p-4 text-xs sm:p-5">
               <p className="text-ink-muted">Opt-Ins / Unsubscribed</p>
               <p className="mt-1 text-xl font-bold tabular-nums text-ink">
                 {overview.marketing.opt_in_records} / {overview.marketing.unsubscribed_emails}

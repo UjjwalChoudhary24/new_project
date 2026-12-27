@@ -50,8 +50,8 @@ function PageHero({
   showBuddy?: boolean
 }) {
   return (
-    <section className="relative overflow-hidden pt-10 sm:pt-16">
-      <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center md:px-6">
+    <section className="relative overflow-hidden pt-8 sm:pt-16">
+      <div className="mx-auto flex max-w-3xl flex-col items-center px-4 text-center sm:px-6">
         <Badge tone="brand" className="mb-4 px-3.5 py-1 text-[13px] font-extrabold">
           {label}
         </Badge>
@@ -96,7 +96,7 @@ export function AboutPage() {
         description="A person's potential shouldn't be reduced to a resume alone. Skills, projects, practical work, and steady growth deserve equal attention."
         showBuddy
       />
-      <div className="mx-auto max-w-[1040px] space-y-14 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[1040px] space-y-10 px-4 pt-10 sm:space-y-14 sm:px-6 sm:pt-12">
         <Card variant="hero">
           <CardContent className="space-y-4">
             <h2 className="font-display text-[30px] text-ink">Why we started OpportuneX</h2>
@@ -282,7 +282,7 @@ export function FeaturesPage() {
         ctaLabel="Get started free"
         ctaTo="/register"
       />
-      <div className="mx-auto max-w-[1100px] px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[1100px] px-4 pt-10 sm:px-6 sm:pt-12">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => {
             const Icon = cat.icon
@@ -338,7 +338,7 @@ export function ForCandidatesPage() {
         ctaTo="/register"
         showBuddy
       />
-      <div className="mx-auto max-w-[1040px] space-y-12 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[1040px] space-y-10 px-4 pt-10 sm:space-y-12 sm:px-6 sm:pt-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {actions.map((a) => (
             <Card key={a.title}>
@@ -351,7 +351,7 @@ export function ForCandidatesPage() {
         </div>
 
         <Card variant="hero" className="text-center">
-          <CardContent className="flex flex-col items-center gap-4 py-10">
+          <CardContent className="flex flex-col items-center gap-4 px-5 py-8 sm:px-8 sm:py-10">
             <h2 className="font-display text-[32px] text-ink">Your skills. Your evidence. Your future.</h2>
             <Link to="/register">
               <Button size="lg">
@@ -385,7 +385,7 @@ export function ForRecruitersPage() {
         ctaLabel="Get started as a recruiter"
         ctaTo="/register"
       />
-      <div className="mx-auto max-w-[1040px] space-y-12 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[1040px] space-y-10 px-4 pt-10 sm:space-y-12 sm:px-6 sm:pt-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {benefits.map((b) => (
             <Card key={b.title}>
@@ -398,7 +398,7 @@ export function ForRecruitersPage() {
         </div>
 
         <Card variant="hero" className="text-center">
-          <CardContent className="flex flex-col items-center gap-4 py-10">
+          <CardContent className="flex flex-col items-center gap-4 px-5 py-8 sm:px-8 sm:py-10">
             <h2 className="font-display text-[32px] text-ink">Make more informed hiring decisions.</h2>
             <Link to="/register">
               <Button size="lg">
@@ -443,7 +443,7 @@ export function HowItWorksPage() {
         title="A connected journey from skills to opportunities."
         description="Switch between the candidate and recruiter flows to see every step clearly."
       />
-      <div className="mx-auto max-w-[820px] px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[820px] px-4 pt-10 sm:px-6 sm:pt-12">
         <Tabs value={role} onValueChange={(v) => setRole(v as 'candidate' | 'recruiter')}>
           <div className="flex justify-center">
             <TabsList>
@@ -505,7 +505,7 @@ export function EvidencePassportPage() {
         ctaLabel="Build your Evidence Passport"
         ctaTo="/register"
       />
-      <div className="mx-auto max-w-[980px] space-y-10 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[980px] space-y-8 px-4 pt-10 sm:space-y-10 sm:px-6 sm:pt-12">
         <Card variant="hero">
           <CardContent className="space-y-4">
             <h2 className="font-display text-[26px] text-ink">How proof looks on your shelf</h2>
@@ -556,7 +556,7 @@ export function MatchAIPublicPage() {
         ctaLabel="Explore MatchAI"
         ctaTo="/register"
       />
-      <div className="mx-auto max-w-[980px] space-y-8 px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[980px] space-y-6 px-4 pt-10 sm:space-y-8 sm:px-6 sm:pt-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
             <Card key={f}>
@@ -604,7 +604,7 @@ export function CareerRoadmapPublicPage() {
         ctaTo="/register"
         showBuddy
       />
-      <div className="mx-auto max-w-[980px] px-4 pt-12 md:px-6">
+      <div className="mx-auto max-w-[980px] px-4 pt-10 sm:px-6 sm:pt-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
             <Card key={f}>

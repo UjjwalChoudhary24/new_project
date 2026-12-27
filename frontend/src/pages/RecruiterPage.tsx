@@ -146,7 +146,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   if (!user || !accessToken) {
     return (
       <Card className="border-dashed">
-        <CardContent className="flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div className="space-y-1.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
               <Users className="h-5 w-5" />
@@ -458,7 +458,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Card>
-              <CardContent className="p-4">
+              <CardContent className="p-4 sm:p-5">
                 <p className="text-xs text-ink-muted">Company Profile</p>
                 <p className="mt-1 truncate text-base font-semibold text-ink">
                   {recruiterProfile?.company_name || 'Not configured'}
@@ -496,7 +496,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Link to="/recruiter/company" className="block">
               <Card className="h-full transition-colors hover:border-status-ok/50">
-                <CardContent className="p-4 text-xs">
+                <CardContent className="p-4 text-xs sm:p-5">
                   <Building2 className="h-4 w-4 text-status-ok" />
                   <p className="mt-2 font-semibold text-ink">Company Profile</p>
                   <p className="mt-0.5 text-ink-muted">Set company name &amp; domain.</p>
@@ -505,7 +505,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
             </Link>
             <Link to="/recruiter/jobs" className="block">
               <Card className="h-full transition-colors hover:border-status-ok/50">
-                <CardContent className="p-4 text-xs">
+                <CardContent className="p-4 text-xs sm:p-5">
                   <Briefcase className="h-4 w-4 text-status-ok" />
                   <p className="mt-2 font-semibold text-ink">Job Postings</p>
                   <p className="mt-0.5 text-ink-muted">Create role requirements.</p>
@@ -514,7 +514,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
             </Link>
             <Link to="/recruiter/candidates" className="block">
               <Card className="h-full transition-colors hover:border-status-ok/50">
-                <CardContent className="p-4 text-xs">
+                <CardContent className="p-4 text-xs sm:p-5">
                   <Users className="h-4 w-4 text-status-ok" />
                   <p className="mt-2 font-semibold text-ink">Consented Candidates</p>
                   <p className="mt-0.5 text-ink-muted">Review shared reports.</p>
@@ -523,7 +523,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
             </Link>
             <Link to="/recruiter/compare" className="block">
               <Card className="h-full transition-colors hover:border-status-ok/50">
-                <CardContent className="p-4 text-xs">
+                <CardContent className="p-4 text-xs sm:p-5">
                   <Scale className="h-4 w-4 text-status-ok" />
                   <p className="mt-2 font-semibold text-ink">Evidence Compare</p>
                   <p className="mt-0.5 text-ink-muted">Compare skills transparently.</p>

@@ -10,7 +10,7 @@ import { CapsuleNav } from '@/components/layout/CapsuleNav'
 export function RecruiterLayout() {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-transparent text-ink" data-layout="recruiter">
-      <main className="mx-auto w-full min-w-0 max-w-[1160px] flex-1 px-4 pb-32 pt-6 sm:px-6 sm:pt-10">
+      <main className="mx-auto w-full min-w-0 max-w-[1160px] flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pt-10">
         <Outlet />
       </main>
 

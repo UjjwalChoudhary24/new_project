@@ -47,7 +47,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-canvas p-4 text-ink">
         <Card className="w-full max-w-md border-status-err/30">
-          <CardContent className="space-y-4 p-8 text-center">
+          <CardContent className="space-y-4 p-6 text-center sm:p-8">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-status-errSoft text-status-err">
               <ShieldAlert className="h-6 w-6" />
             </div>

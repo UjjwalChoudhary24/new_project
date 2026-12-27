@@ -295,7 +295,7 @@ export function MatchAIRecruiterPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={(e) => void saveRequirements(e)} className="grid gap-2.5 sm:grid-cols-2">
+              <form onSubmit={(e) => void saveRequirements(e)} className="grid gap-3 sm:grid-cols-2">
                 <input
                   value={mandText}
                   onChange={(e) => setMandText(e.target.value)}
@@ -350,7 +350,7 @@ export function MatchAIRecruiterPage() {
                 <p className="text-ink-muted">No consented candidates yet for this role.</p>
               )}
               {matches?.map((c) => (
-                <div key={c.match_id} className="space-y-2 rounded-lg border border-line bg-canvas p-3.5">
+                <div key={c.match_id} className="space-y-2.5 rounded-clay-sm border border-line bg-canvas p-4">
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                     <div>
                       <p className="text-sm font-semibold text-ink">{c.candidate_name}</p>

@@ -357,7 +357,7 @@ export function MatchAICandidatePage({
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {Object.entries(item.dimension_scores).map(([k, d]) => (
-                    <div key={k} className="rounded-lg border border-line bg-canvas p-2.5">
+                    <div key={k} className="rounded-clay-sm border border-line bg-canvas p-3">
                       <div className="flex justify-between gap-2">
                         <span className="capitalize text-ink-muted">{k.replace(/_/g, ' ')}</span>
                         <span className="font-semibold tabular-nums">{d.score}%</span>
@@ -479,7 +479,7 @@ export function MatchAICandidatePage({
                     onSubmit={(e) =>
                       void handleSubmitEvidence(e, fb.id, fb.skill_gaps[0]?.id)
                     }
-                    className="space-y-2 rounded-lg border border-brand/30 bg-canvas p-3"
+                    className="space-y-2.5 rounded-clay-sm border border-brand/30 bg-canvas p-4"
                   >
                     <input
                       required

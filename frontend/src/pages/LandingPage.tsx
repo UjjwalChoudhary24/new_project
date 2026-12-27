@@ -281,8 +281,8 @@ export function LandingPage() {
   return (
     <PublicLayout>
       {/* Hero — open sky from pixel 0, no top bar clutter */}
-      <section className="relative overflow-hidden pt-10 sm:pt-16">
-        <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center md:px-6">
+      <section className="relative overflow-hidden pt-8 sm:pt-16">
+        <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
           <div className="mb-5 inline-flex items-center gap-2.5 rounded-pill border border-line/80 bg-surface py-1.5 pl-1.5 pr-4 shadow-clay-soft">
             <img
               src="/opportunex-mark.png"
@@ -355,7 +355,7 @@ export function LandingPage() {
         <Hills className="mt-10 sm:mt-14" />
       </section>
 
-      <div className="mx-auto max-w-[1080px] space-y-20 px-4 pt-14 md:px-6">
+      <div className="mx-auto max-w-[1080px] space-y-14 px-4 pt-10 sm:space-y-20 sm:px-6 sm:pt-14">
         {/* Interactive sample workbench */}
         <section id="try-it">
           <Card variant="hero">
@@ -632,7 +632,7 @@ export function LandingPage() {
 
         {/* Final call to action */}
         <Card variant="hero" className="text-center">
-          <CardContent className="flex flex-col items-center gap-4 py-10">
+          <CardContent className="flex flex-col items-center gap-4 px-5 py-8 sm:px-8 sm:py-10">
             <Buddy face="happy" size="sm" />
             <h2 className="font-display text-[clamp(28px,4vw,42px)] leading-tight text-ink">
               Your next opportunity starts with what you can prove.
