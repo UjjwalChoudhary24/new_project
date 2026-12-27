@@ -10,6 +10,8 @@ import { CandidateLayout } from '@/components/layout/CandidateLayout'
 import { ConnectRoleLayout } from '@/components/layout/ConnectRoleLayout'
 import { RecruiterLayout } from '@/components/layout/RecruiterLayout'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { ToastProvider } from '@/components/ui/Toast'
+import { TooltipProvider } from '@/components/ui/Tooltip'
 
 const LandingPage = lazy(() =>
   import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })),
@@ -93,8 +95,10 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <AuthProvider>
-          <BrowserRouter>
+        <TooltipProvider delayDuration={250}>
+          <ToastProvider>
+            <AuthProvider>
+              <BrowserRouter>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 {/* Public Routes */}
@@ -237,8 +241,10 @@ export function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
-          </BrowserRouter>
-        </AuthProvider>
+              </BrowserRouter>
+            </AuthProvider>
+          </ToastProvider>
+        </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
   )

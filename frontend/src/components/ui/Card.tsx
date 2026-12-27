@@ -1,11 +1,18 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: 'hero' | 'standard' | 'flat'
+}
+
+export function Card({ className, variant = 'standard', ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'min-w-0 rounded-clay-md border border-line/70 bg-surface shadow-clay-soft',
+        'min-w-0 rounded-clay-md bg-surface',
+        variant === 'hero' && 'rounded-clay-lg border border-line/50 shadow-clay-raised',
+        variant === 'standard' && 'border border-line/70 shadow-clay-soft',
+        variant === 'flat' && 'rounded-clay-sm border border-line shadow-none',
         className,
       )}
       {...props}
