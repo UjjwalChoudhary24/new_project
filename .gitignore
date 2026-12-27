@@ -22,6 +22,9 @@ backend/.venv/
 backend/storage/*
 !backend/storage/.gitkeep
 
+# Local database backups (NEVER commit user data)
+backups/
+
 # Node / Frontend
 node_modules/
 frontend/node_modules/
@@ -35,3 +38,6 @@ frontend/dist-ssr/
 .DS_Store
 Thumbs.db
 *.log
+
+.vercel
+.env*

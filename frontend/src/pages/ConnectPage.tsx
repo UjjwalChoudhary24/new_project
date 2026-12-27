@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 export type ConnectSection = 'feed' | 'network' | 'requests' | 'messages' | 'notifications' | 'profile'
 
@@ -91,7 +92,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: feed, isLoading: feedLoading } = useQuery({
     queryKey: ['connect-feed'],
     queryFn: async (): Promise<FeedPost[]> => {
-      const res = await fetch('/api/v1/connect/feed', { credentials: 'include', headers: authHeader })
+      const res = await apiFetch('/api/v1/connect/feed', { credentials: 'include', headers: authHeader })
       return res.ok ? ((await res.json()) as FeedPost[]) : []
     },
     enabled: Boolean(accessToken && section === 'feed'),
@@ -100,7 +101,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: people } = useQuery({
     queryKey: ['connect-people'],
     queryFn: async (): Promise<PersonCard[]> => {
-      const res = await fetch('/api/v1/connect/discover/people', {
+      const res = await apiFetch('/api/v1/connect/discover/people', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -112,7 +113,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: companies } = useQuery({
     queryKey: ['connect-companies'],
     queryFn: async (): Promise<CompanyCard[]> => {
-      const res = await fetch('/api/v1/connect/discover/companies', {
+      const res = await apiFetch('/api/v1/connect/discover/companies', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -124,7 +125,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: requests } = useQuery({
     queryKey: ['connect-requests'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/connect/connections/requests', {
+      const res = await apiFetch('/api/v1/connect/connections/requests', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -141,7 +142,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: connections } = useQuery({
     queryKey: ['connect-connections'],
     queryFn: async (): Promise<PersonCard[]> => {
-      const res = await fetch('/api/v1/connect/connections', {
+      const res = await apiFetch('/api/v1/connect/connections', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -153,7 +154,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: convs } = useQuery({
     queryKey: ['connect-convs'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/connect/conversations', {
+      const res = await apiFetch('/api/v1/connect/conversations', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -175,7 +176,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: messages } = useQuery({
     queryKey: ['connect-messages', currentConvId],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/connect/conversations/${currentConvId}/messages`, {
+      const res = await apiFetch(`/api/v1/connect/conversations/${currentConvId}/messages`, {
         credentials: 'include',
         headers: authHeader,
       })
@@ -195,7 +196,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: notifs } = useQuery({
     queryKey: ['connect-notifs'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/connect/notifications', {
+      const res = await apiFetch('/api/v1/connect/notifications', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -216,7 +217,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
   const { data: publicProfile } = useQuery({
     queryKey: ['connect-profile', profileId],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/connect/profile/${profileId}`, {
+      const res = await apiFetch(`/api/v1/connect/profile/${profileId}`, {
         credentials: 'include',
         headers: authHeader,
       })
@@ -235,7 +236,7 @@ export function ConnectPage({ section = 'feed' }: { section?: ConnectSection }) 
 
   const apiCall = async (url: string, init: RequestInit, okText: string, invalidate: string[]) => {
     setMsg(null)
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       ...init,
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeader, ...(init.headers ?? {}) },

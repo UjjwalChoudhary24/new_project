@@ -11,8 +11,11 @@ from __future__ import annotations
 import asyncio
 import html
 import re
+import smtplib
+import ssl
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from email.message import EmailMessage
 from typing import Any
 
 import httpx
@@ -243,6 +246,134 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
 ]
 
 
+def _send_smtp_sync(
+    *,
+    host: str,
+    port: int,
+    username: str,
+    password: str,
+    use_tls: bool,
+    from_name: str,
+    from_email: str,
+    to_email: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+    reply_to: str | None,
+) -> None:
+    """Blocking SMTP send executed in a worker thread with strict TLS certificate validation."""
+    msg = EmailMessage()
+    msg["From"] = f"{from_name} <{from_email}>"
+    msg["To"] = to_email
+    msg["Subject"] = subject
+    if reply_to:
+        msg["Reply-To"] = reply_to
+    msg.set_content(text_body)
+    msg.add_alternative(html_body, subtype="html")
+
+    tls_context = ssl.create_default_context()
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=10.0, context=tls_context) as server:
+            server.ehlo()
+            server.login(username, password)
+            server.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=10.0) as server:
+            server.ehlo()
+            if use_tls:
+                server.starttls(context=tls_context)
+                server.ehlo()
+            server.login(username, password)
+            server.send_message(msg)
+
+
+async def _send_via_smtp(
+    *,
+    to_email: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+    cfg: Settings,
+) -> DeliveryResult:
+    """Deliver email via Brevo / generic SMTP with bounded retries and zero secret leakage."""
+    username = (cfg.smtp_username or "").strip()
+    password = cfg.get_smtp_password() or ""
+    if not (cfg.smtp_host.strip() and username and password):
+        return DeliveryResult(
+            ok=False,
+            provider=cfg.email_provider,
+            error_summary="SMTP credentials are not configured.",
+        )
+
+    for attempt in range(3):
+        try:
+            await asyncio.to_thread(
+                _send_smtp_sync,
+                host=cfg.smtp_host.strip(),
+                port=cfg.smtp_port,
+                username=username,
+                password=password,
+                use_tls=cfg.smtp_use_tls,
+                from_name=cfg.email_from_name,
+                from_email=cfg.email_from,
+                to_email=to_email,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+                reply_to=cfg.email_reply_to,
+            )
+            return DeliveryResult(ok=True, provider=cfg.email_provider)
+        except smtplib.SMTPAuthenticationError as exc:
+            raw_err = (
+                exc.smtp_error.decode("utf-8", errors="ignore").lower()
+                if isinstance(exc.smtp_error, (bytes, bytearray))
+                else str(exc.smtp_error or "").lower()
+            )
+            if "ip" in raw_err or "authoris" in raw_err or "authoriz" in raw_err:
+                detail = f"Brevo rejected outbound IP (code {exc.smtp_code}). Check Authorised IPs."
+            elif "not activated" in raw_err or "enable" in raw_err or "suspend" in raw_err:
+                detail = (
+                    f"Brevo SMTP account not activated (code {exc.smtp_code}). "
+                    "Check Brevo dashboard."
+                )
+            elif "authentication failed" in raw_err or "5.7.8" in raw_err:
+                detail = (
+                    f"SMTP auth rejected (code {exc.smtp_code}). "
+                    "Verify exact SMTP_USERNAME and xsmtpsib- SMTP_PASSWORD."
+                )
+            else:
+                detail = f"SMTP authentication failed (code {exc.smtp_code})."
+            return DeliveryResult(
+                ok=False,
+                provider=cfg.email_provider,
+                error_summary=detail,
+            )
+        except smtplib.SMTPSenderRefused as exc:
+            return DeliveryResult(
+                ok=False,
+                provider=cfg.email_provider,
+                error_summary=f"SMTP sender refused (code {exc.smtp_code}). Verify EMAIL_FROM.",
+            )
+        except smtplib.SMTPRecipientsRefused:
+            return DeliveryResult(
+                ok=False,
+                provider=cfg.email_provider,
+                error_summary="Recipient address refused by SMTP server.",
+                is_bounce=True,
+            )
+        except (smtplib.SMTPException, OSError, TimeoutError):
+            if attempt < 2:
+                await asyncio.sleep(0.4 * (attempt + 1))
+                continue
+            return DeliveryResult(
+                ok=False,
+                provider=cfg.email_provider,
+                error_summary="Network or SMTP error reaching email server.",
+            )
+
+    return DeliveryResult(ok=False, provider=cfg.email_provider, error_summary="Delivery failed.")
+
+
 async def send_email_via_provider(
     *,
     to_email: str,
@@ -258,8 +389,17 @@ async def send_email_via_provider(
             ok=False,
             provider=cfg.email_provider,
             error_summary=(
-                "Email provider is not configured. Set EMAIL_PROVIDER and EMAIL_API_KEY in .env."
+                "Email provider is not configured. Set EMAIL_PROVIDER and credentials in .env."
             ),
+        )
+
+    if cfg.email_provider in {"brevo", "smtp"}:
+        return await _send_via_smtp(
+            to_email=to_email,
+            subject=subject,
+            html_body=html_body,
+            text_body=text_body,
+            cfg=cfg,
         )
 
     api_key = cfg.get_active_email_key() or ""

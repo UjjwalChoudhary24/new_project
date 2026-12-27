@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface OverviewData {
   accounts: Array<{
@@ -65,7 +66,7 @@ export function SkillProofPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['skill-proof-overview', user?.id],
     queryFn: async (): Promise<OverviewData> => {
-      const res = await fetch('/api/v1/skill-proof/overview', {
+      const res = await apiFetch('/api/v1/skill-proof/overview', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -100,7 +101,7 @@ export function SkillProofPage() {
     setBusy(true)
     setFeedback(null)
     try {
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: 'POST',
         credentials: 'include',
         headers: {

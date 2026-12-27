@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api'
+import { apiFetch, apiRequest } from '@/lib/api'
 import type { CandidateProfile, TokenResponse, User } from '@/types/auth'
 
 function authHeaders(accessToken: string | null): Record<string, string> {
@@ -41,6 +41,18 @@ export const authApi = {
 
   login: (payload: { email: string; password: string }) =>
     apiRequest<TokenResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  requestLoginEmailOtp: (email: string) =>
+    apiRequest<{ message: string }>('/notify/auth/email-otp/request', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  verifyLoginEmailOtp: (payload: { email: string; code: string }) =>
+    apiRequest<TokenResponse>('/notify/auth/email-otp/verify', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -102,9 +114,8 @@ export const profileApi = {
     }),
 
   deleteSkill: (token: string, id: string) =>
-    fetch(`/api/v1/profile/skills/${id}`, {
+    apiFetch(`/profile/skills/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
       headers: authHeaders(token),
     }),
 
@@ -119,9 +130,8 @@ export const profileApi = {
     }),
 
   deleteEducation: (token: string, id: string) =>
-    fetch(`/api/v1/profile/educations/${id}`, {
+    apiFetch(`/profile/educations/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
       headers: authHeaders(token),
     }),
 
@@ -141,9 +151,8 @@ export const profileApi = {
     }),
 
   deleteExperience: (token: string, id: string) =>
-    fetch(`/api/v1/profile/experiences/${id}`, {
+    apiFetch(`/profile/experiences/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
       headers: authHeaders(token),
     }),
 
@@ -158,9 +167,8 @@ export const profileApi = {
     }),
 
   deleteProject: (token: string, id: string) =>
-    fetch(`/api/v1/profile/projects/${id}`, {
+    apiFetch(`/profile/projects/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
       headers: authHeaders(token),
     }),
 
@@ -175,9 +183,8 @@ export const profileApi = {
     }),
 
   deleteCertification: (token: string, id: string) =>
-    fetch(`/api/v1/profile/certifications/${id}`, {
+    apiFetch(`/profile/certifications/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
       headers: authHeaders(token),
     }),
 }

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface DiscoveredJob {
   id: string
@@ -47,7 +48,7 @@ export function JobDiscoveryPage() {
     queryKey: ['discovered-jobs', user?.id, searchQ],
     queryFn: async (): Promise<DiscoveredJob[]> => {
       const qs = searchQ.trim() ? `?q=${encodeURIComponent(searchQ.trim())}` : ''
-      const res = await fetch(`/api/v1/discovery/jobs${qs}`, {
+      const res = await apiFetch(`/api/v1/discovery/jobs${qs}`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -85,7 +86,7 @@ export function JobDiscoveryPage() {
     setBusy(true)
     setFeedback(null)
     try {
-      const res = await fetch('/api/v1/discovery/manual', {
+      const res = await apiFetch('/api/v1/discovery/manual', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -116,7 +117,7 @@ export function JobDiscoveryPage() {
   }
 
   const toggleSave = async (job: DiscoveredJob) => {
-    await fetch(`/api/v1/discovery/jobs/${job.id}/save`, {
+    await apiFetch(`/api/v1/discovery/jobs/${job.id}/save`, {
       method: job.is_saved ? 'DELETE' : 'POST',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -125,7 +126,7 @@ export function JobDiscoveryPage() {
   }
 
   const handleMatch = async (jobId: string) => {
-    const res = await fetch(`/api/v1/discovery/jobs/${jobId}/match`, {
+    const res = await apiFetch(`/api/v1/discovery/jobs/${jobId}/match`, {
       method: 'POST',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

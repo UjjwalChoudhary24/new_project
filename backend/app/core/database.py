@@ -46,6 +46,11 @@ def get_async_engine() -> AsyncEngine:
         connect_args["timeout"] = settings.db_connect_timeout_seconds
         engine_kwargs["pool_size"] = settings.db_pool_size
         engine_kwargs["max_overflow"] = settings.db_max_overflow
+        # Serverless cloud hosts (Neon/Vercel) benefit from prepared statement cache off on pooler.
+        if "-pooler" in url or "neon.tech" in url:
+            connect_args["statement_cache_size"] = 0
+            if "ssl=" not in url:
+                connect_args["ssl"] = "require"
     elif url.startswith("postgresql+psycopg"):
         connect_args["connect_timeout"] = settings.db_connect_timeout_seconds
         engine_kwargs["pool_size"] = settings.db_pool_size

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, KeyRound, Mail, Target } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { ApiClientError } from '@/lib/api'
+import { authApi } from '@/lib/authApi'
 import { getDashboardPathForRole } from '@/lib/roleRouting'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
@@ -68,24 +69,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
     setSubmitting(true)
     try {
-      const res = await fetch('/api/v1/notify/auth/email-otp/request', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
-      })
-      const payload = await res.json()
-      if (!res.ok) {
-        if (res.status === 503 || payload?.error?.code === 'email_provider_not_configured') {
-          setEmailServiceUnavailable(true)
-          setError(
-            payload?.error?.message ||
-              'Email OTP login is unavailable until the email delivery service (Resend) is configured.',
-          )
-          return
-        }
-        throw new Error(payload?.error?.message || 'Unable to send OTP right now.')
-      }
+      const payload = await authApi.requestLoginEmailOtp(email.trim())
       setOtpSent(true)
       setResendCooldown(60)
       setInfo(
@@ -93,6 +77,17 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           'If an eligible account exists, a 6-digit code was sent (expires in 5 minutes).',
       )
     } catch (err) {
+      if (
+        err instanceof ApiClientError &&
+        (err.status === 503 || err.code === 'email_provider_not_configured')
+      ) {
+        setEmailServiceUnavailable(true)
+        setError(
+          err.message ||
+            'Email OTP login is unavailable until the email delivery service (Resend) is configured.',
+        )
+        return
+      }
       setError(err instanceof Error ? err.message : 'Unable to send OTP.')
     } finally {
       setSubmitting(false)

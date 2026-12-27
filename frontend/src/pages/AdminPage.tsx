@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 type AdminTab = 'overview' | 'system' | 'development' | 'users' | 'companies' | 'jobs' | 'audit'
 
@@ -134,7 +135,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const { data: overview, isLoading } = useQuery({
     queryKey: ['admin-overview'],
     queryFn: async (): Promise<OverviewResp> => {
-      const res = await fetch('/api/v1/admin/overview', {
+      const res = await apiFetch('/api/v1/admin/overview', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -148,7 +149,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
     queryKey: ['admin-users', userSearch],
     queryFn: async (): Promise<AdminUserRow[]> => {
       const qs = userSearch.trim() ? `?q=${encodeURIComponent(userSearch.trim())}` : ''
-      const res = await fetch(`/api/v1/admin/users${qs}`, {
+      const res = await apiFetch(`/api/v1/admin/users${qs}`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -160,7 +161,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const { data: companies } = useQuery({
     queryKey: ['admin-companies'],
     queryFn: async (): Promise<AdminCompanyRow[]> => {
-      const res = await fetch('/api/v1/admin/companies', {
+      const res = await apiFetch('/api/v1/admin/companies', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -173,7 +174,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
     queryKey: ['admin-jobs', jobSearch],
     queryFn: async (): Promise<AdminJobRow[]> => {
       const qs = jobSearch.trim() ? `?q=${encodeURIComponent(jobSearch.trim())}` : ''
-      const res = await fetch(`/api/v1/admin/jobs${qs}`, {
+      const res = await apiFetch(`/api/v1/admin/jobs${qs}`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -185,7 +186,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const { data: logs } = useQuery({
     queryKey: ['admin-audit-logs'],
     queryFn: async (): Promise<AuditLogRow[]> => {
-      const res = await fetch('/api/v1/admin/audit-logs', {
+      const res = await apiFetch('/api/v1/admin/audit-logs', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -197,7 +198,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const { data: devProgress } = useQuery({
     queryKey: ['admin-dev-progress'],
     queryFn: async (): Promise<DevProgressResp> => {
-      const res = await fetch('/api/v1/admin/development-progress', {
+      const res = await apiFetch('/api/v1/admin/development-progress', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -209,7 +210,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const { data: discoverySources } = useQuery({
     queryKey: ['discovery-sources'],
     queryFn: async (): Promise<JobSourceInfo[]> => {
-      const res = await fetch('/api/v1/discovery/sources')
+      const res = await apiFetch('/api/v1/discovery/sources')
       return res.ok ? ((await res.json()) as JobSourceInfo[]) : []
     },
     enabled: isAdmin && tab === 'system',
@@ -261,7 +262,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   const handleSuspendSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!suspendTarget || suspendReason.trim().length < 3) return
-    const res = await fetch(`/api/v1/admin/users/${suspendTarget.id}/suspend`, {
+    const res = await apiFetch(`/api/v1/admin/users/${suspendTarget.id}/suspend`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
@@ -280,7 +281,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   }
 
   const handleReactivate = async (u: AdminUserRow) => {
-    const res = await fetch(`/api/v1/admin/users/${u.id}/reactivate`, {
+    const res = await apiFetch(`/api/v1/admin/users/${u.id}/reactivate`, {
       method: 'POST',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -294,7 +295,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
   }
 
   const handleToggleCompany = async (c: AdminCompanyRow) => {
-    const res = await fetch(`/api/v1/admin/companies/${c.id}/verify`, {
+    const res = await apiFetch(`/api/v1/admin/companies/${c.id}/verify`, {
       method: 'PATCH',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
@@ -312,7 +313,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
     setSyncing(true)
     setFeedback(null)
     try {
-      const res = await fetch('/api/v1/admin/discovery/sync', {
+      const res = await apiFetch('/api/v1/admin/discovery/sync', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -342,7 +343,7 @@ export function AdminPage({ section }: { section?: AdminTab }) {
 
   const handleDeleteJob = async (j: AdminJobRow) => {
     if (!window.confirm(`Delete job listing '${j.title}' (${j.company_name})?`)) return
-    const res = await fetch(`/api/v1/admin/jobs/${j.id}`, {
+    const res = await apiFetch(`/api/v1/admin/jobs/${j.id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

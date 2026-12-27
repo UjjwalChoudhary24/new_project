@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 export type RecruiterSection =
   | 'dashboard'
@@ -59,7 +60,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const { data: overview } = useQuery({
     queryKey: ['skill-proof-overview', user?.id],
     queryFn: async () => {
-      const res = await fetch('/api/v1/skill-proof/overview', {
+      const res = await apiFetch('/api/v1/skill-proof/overview', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -71,7 +72,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const { data: myGrants } = useQuery({
     queryKey: ['my-grants', user?.id],
     queryFn: async () => {
-      const res = await fetch('/api/v1/recruiter/my-grants', {
+      const res = await apiFetch('/api/v1/recruiter/my-grants', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -90,7 +91,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const { data: recruiterProfile } = useQuery({
     queryKey: ['recruiter-profile', user?.id],
     queryFn: async (): Promise<RecruiterCompanyInfo | null> => {
-      const res = await fetch('/api/v1/recruiter/profile', {
+      const res = await apiFetch('/api/v1/recruiter/profile', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -102,7 +103,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const { data: consentedCandidates } = useQuery({
     queryKey: ['recruiter-candidates', user?.id],
     queryFn: async () => {
-      const res = await fetch('/api/v1/recruiter/candidates', {
+      const res = await apiFetch('/api/v1/recruiter/candidates', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -122,7 +123,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const { data: recJobs } = useQuery({
     queryKey: ['recruiter-jobs', user?.id],
     queryFn: async () => {
-      const res = await fetch('/api/v1/recruiter/jobs', {
+      const res = await apiFetch('/api/v1/recruiter/jobs', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -162,7 +163,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const handleGrant = async (e: FormEvent) => {
     e.preventDefault()
     setFeedback(null)
-    const res = await fetch('/api/v1/recruiter/grants', {
+    const res = await apiFetch('/api/v1/recruiter/grants', {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -182,7 +183,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   }
 
   const handleRevoke = async (grantId: string) => {
-    await fetch(`/api/v1/recruiter/grants/${grantId}/revoke`, {
+    await apiFetch(`/api/v1/recruiter/grants/${grantId}/revoke`, {
       method: 'POST',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -194,7 +195,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const handleSaveCompany = async (e: FormEvent) => {
     e.preventDefault()
     setFeedback(null)
-    const res = await fetch('/api/v1/recruiter/profile', {
+    const res = await apiFetch('/api/v1/recruiter/profile', {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -218,7 +219,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   const handleCreateJob = async (e: FormEvent) => {
     e.preventDefault()
     setFeedback(null)
-    const res = await fetch('/api/v1/recruiter/jobs', {
+    const res = await apiFetch('/api/v1/recruiter/jobs', {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -243,7 +244,7 @@ export function RecruiterPage({ section }: { section?: RecruiterSection }) {
   }
 
   const handleCompare = async (postingId: string) => {
-    const res = await fetch('/api/v1/recruiter/compare', {
+    const res = await apiFetch('/api/v1/recruiter/compare', {
       method: 'POST',
       credentials: 'include',
       headers: {

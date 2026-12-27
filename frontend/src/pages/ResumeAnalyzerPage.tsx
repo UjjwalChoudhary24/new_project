@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface DocOption {
   id: string
@@ -45,7 +46,7 @@ export function ResumeAnalyzerPage() {
   const { data: docs } = useQuery({
     queryKey: ['uploaded-documents', user?.id],
     queryFn: async (): Promise<DocOption[]> => {
-      const res = await fetch('/api/v1/documents', {
+      const res = await apiFetch('/api/v1/documents', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -58,7 +59,7 @@ export function ResumeAnalyzerPage() {
   const { data: analyses, isLoading } = useQuery({
     queryKey: ['resume-analyses', user?.id],
     queryFn: async (): Promise<AnalysisReport[]> => {
-      const res = await fetch('/api/v1/analyses', {
+      const res = await apiFetch('/api/v1/analyses', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -100,7 +101,7 @@ export function ResumeAnalyzerPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const res = await fetch('/api/v1/analyses/resume', {
+      const res = await apiFetch('/api/v1/analyses/resume', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -125,7 +126,7 @@ export function ResumeAnalyzerPage() {
   }
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/v1/analyses/${id}`, {
+    const res = await apiFetch(`/api/v1/analyses/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

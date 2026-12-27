@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface UploadedDoc {
   id: string
@@ -39,7 +40,7 @@ export function DocumentsPage() {
   const { data: docs, isLoading } = useQuery({
     queryKey: ['uploaded-documents', user?.id],
     queryFn: async (): Promise<UploadedDoc[]> => {
-      const res = await fetch('/api/v1/documents', {
+      const res = await apiFetch('/api/v1/documents', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -81,7 +82,7 @@ export function DocumentsPage() {
       formData.append('file', file)
       formData.append('doc_type', docType)
 
-      const res = await fetch('/api/v1/documents/upload', {
+      const res = await apiFetch('/api/v1/documents/upload', {
         method: 'POST',
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -112,7 +113,7 @@ export function DocumentsPage() {
   }
 
   const handleInspect = async (id: string) => {
-    const res = await fetch(`/api/v1/documents/${id}`, {
+    const res = await apiFetch(`/api/v1/documents/${id}`, {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
@@ -120,7 +121,7 @@ export function DocumentsPage() {
   }
 
   const handleDownload = async (doc: UploadedDoc) => {
-    const res = await fetch(`/api/v1/documents/${doc.id}/download`, {
+    const res = await apiFetch(`/api/v1/documents/${doc.id}/download`, {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
@@ -135,7 +136,7 @@ export function DocumentsPage() {
   }
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/v1/documents/${id}`, {
+    const res = await apiFetch(`/api/v1/documents/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

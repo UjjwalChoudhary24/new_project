@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 export function NotifyAdminPage() {
   const { accessToken } = useAuth()
@@ -19,7 +20,7 @@ export function NotifyAdminPage() {
   const { data: overview, isLoading } = useQuery({
     queryKey: ['notify-admin-overview'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/notify/admin/overview', {
+      const res = await apiFetch('/api/v1/notify/admin/overview', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -31,7 +32,7 @@ export function NotifyAdminPage() {
   const { data: templates } = useQuery({
     queryKey: ['notify-admin-templates'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/notify/admin/templates', {
+      const res = await apiFetch('/api/v1/notify/admin/templates', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -43,7 +44,7 @@ export function NotifyAdminPage() {
   const { data: campaigns } = useQuery({
     queryKey: ['notify-admin-campaigns'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/notify/admin/campaigns', {
+      const res = await apiFetch('/api/v1/notify/admin/campaigns', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -54,7 +55,7 @@ export function NotifyAdminPage() {
 
   const createCampaign = async (e: FormEvent) => {
     e.preventDefault()
-    const res = await fetch('/api/v1/notify/admin/campaigns', {
+    const res = await apiFetch('/api/v1/notify/admin/campaigns', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeader },
@@ -84,7 +85,7 @@ export function NotifyAdminPage() {
     ) {
       return
     }
-    await fetch(`/api/v1/notify/admin/campaigns/${id}`, {
+    await apiFetch(`/api/v1/notify/admin/campaigns/${id}`, {
       method: 'PATCH',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeader },
@@ -94,7 +95,7 @@ export function NotifyAdminPage() {
   }
 
   const runWorkerNow = async () => {
-    const res = await fetch('/api/v1/notify/admin/campaigns/process', {
+    const res = await apiFetch('/api/v1/notify/admin/campaigns/process', {
       method: 'POST',
       credentials: 'include',
       headers: authHeader,

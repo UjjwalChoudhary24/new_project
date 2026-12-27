@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface MatchItem {
   match_id: string
@@ -98,7 +99,7 @@ export function MatchAICandidatePage({
   const { data: recs, isLoading: recsLoading } = useQuery({
     queryKey: ['matchai-cand-recs'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/matchai/candidate/recommendations', {
+      const res = await apiFetch('/api/v1/matchai/candidate/recommendations', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -116,7 +117,7 @@ export function MatchAICandidatePage({
   const { data: feedbackItems, isLoading: fbLoading } = useQuery({
     queryKey: ['matchai-cand-feedback'],
     queryFn: async (): Promise<CandidateFeedbackItem[]> => {
-      const res = await fetch('/api/v1/matchai/candidate/feedback', {
+      const res = await apiFetch('/api/v1/matchai/candidate/feedback', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -126,7 +127,7 @@ export function MatchAICandidatePage({
   })
 
   const rateRec = async (matchId: string, helpful: boolean) => {
-    const res = await fetch(`/api/v1/matchai/candidate/recommendations/${matchId}/feedback`, {
+    const res = await apiFetch(`/api/v1/matchai/candidate/recommendations/${matchId}/feedback`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -141,7 +142,7 @@ export function MatchAICandidatePage({
   }
 
   const updateStatus = async (fbId: string, statusVal: string) => {
-    const res = await fetch(`/api/v1/matchai/candidate/feedback/${fbId}/status`, {
+    const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/status`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -157,7 +158,7 @@ export function MatchAICandidatePage({
   }
 
   const decideGap = async (gapId: string, decision: 'accepted' | 'dismissed') => {
-    const res = await fetch(`/api/v1/matchai/candidate/skill-gaps/${gapId}/decide`, {
+    const res = await apiFetch(`/api/v1/matchai/candidate/skill-gaps/${gapId}/decide`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -181,7 +182,7 @@ export function MatchAICandidatePage({
 
   const handleSubmitEvidence = async (e: FormEvent, fbId: string, gapId?: string) => {
     e.preventDefault()
-    const res = await fetch(`/api/v1/matchai/candidate/feedback/${fbId}/evidence`, {
+    const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/evidence`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -209,7 +210,7 @@ export function MatchAICandidatePage({
   }
 
   const reportFeedback = async (fbId: string) => {
-    const res = await fetch(`/api/v1/matchai/candidate/feedback/${fbId}/report`, {
+    const res = await apiFetch(`/api/v1/matchai/candidate/feedback/${fbId}/report`, {
       method: 'POST',
       credentials: 'include',
       headers: {

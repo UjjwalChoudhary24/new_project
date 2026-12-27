@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface DashboardSummary {
   profile_completion: number
@@ -69,7 +70,7 @@ export function DashboardPage() {
   const { data: summary, isLoading } = useQuery({
     queryKey: ['dashboard-summary', user?.id],
     queryFn: async (): Promise<DashboardSummary> => {
-      const res = await fetch('/api/v1/dashboard/summary', {
+      const res = await apiFetch('/api/v1/dashboard/summary', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })

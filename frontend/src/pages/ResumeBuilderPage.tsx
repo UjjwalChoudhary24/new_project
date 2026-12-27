@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface ResumeSummary {
   id: string
@@ -45,7 +46,7 @@ export function ResumeBuilderPage() {
   const { data: resumes, isLoading } = useQuery({
     queryKey: ['resumes', user?.id],
     queryFn: async (): Promise<ResumeSummary[]> => {
-      const res = await fetch('/api/v1/resumes', {
+      const res = await apiFetch('/api/v1/resumes', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -60,7 +61,7 @@ export function ResumeBuilderPage() {
   const { data: detail } = useQuery({
     queryKey: ['resume-detail', activeId],
     queryFn: async (): Promise<ResumeDetail> => {
-      const res = await fetch(`/api/v1/resumes/${activeId}`, {
+      const res = await apiFetch(`/api/v1/resumes/${activeId}`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -110,7 +111,7 @@ export function ResumeBuilderPage() {
     setBusy(true)
     setFeedback(null)
     try {
-      const res = await fetch('/api/v1/resumes', {
+      const res = await apiFetch('/api/v1/resumes', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -151,7 +152,7 @@ export function ResumeBuilderPage() {
           .map((s) => s.trim())
           .filter(Boolean),
       }
-      const res = await fetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}`, {
+      const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}`, {
         method: 'PUT',
         credentials: 'include',
         headers: {
@@ -172,7 +173,7 @@ export function ResumeBuilderPage() {
 
   const handlePreview = async () => {
     if (!detail || !latestVersion) return
-    const res = await fetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/html`, {
+    const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/html`, {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
@@ -181,7 +182,7 @@ export function ResumeBuilderPage() {
 
   const handleDownloadPdf = async () => {
     if (!detail || !latestVersion) return
-    const res = await fetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/pdf`, {
+    const res = await apiFetch(`/api/v1/resumes/${detail.id}/versions/${latestVersion.id}/pdf`, {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
@@ -201,7 +202,7 @@ export function ResumeBuilderPage() {
   }
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/v1/resumes/${id}`, {
+    const res = await apiFetch(`/api/v1/resumes/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

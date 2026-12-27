@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface RequirementItem {
   name: string
@@ -68,7 +69,7 @@ export function JobGuidancePage() {
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ['target-jobs', user?.id],
     queryFn: async (): Promise<TargetJobSummary[]> => {
-      const res = await fetch('/api/v1/jobs', {
+      const res = await apiFetch('/api/v1/jobs', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -83,7 +84,7 @@ export function JobGuidancePage() {
   const { data: detail, isLoading: detailLoading } = useQuery({
     queryKey: ['target-job-detail', activeId],
     queryFn: async (): Promise<TargetJobDetail> => {
-      const res = await fetch(`/api/v1/jobs/${activeId}`, {
+      const res = await apiFetch(`/api/v1/jobs/${activeId}`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -124,7 +125,7 @@ export function JobGuidancePage() {
     setError(null)
     setSubmitting(true)
     try {
-      const res = await fetch('/api/v1/jobs/analyze', {
+      const res = await apiFetch('/api/v1/jobs/analyze', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -161,7 +162,7 @@ export function JobGuidancePage() {
     setError(null)
     setRerunning(true)
     try {
-      const res = await fetch(`/api/v1/jobs/${id}/guidance`, {
+      const res = await apiFetch(`/api/v1/jobs/${id}/guidance`, {
         method: 'POST',
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -177,7 +178,7 @@ export function JobGuidancePage() {
   }
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/v1/jobs/${id}`, {
+    const res = await apiFetch(`/api/v1/jobs/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

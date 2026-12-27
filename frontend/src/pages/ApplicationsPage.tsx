@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface AppEntry {
   id: string
@@ -45,7 +46,7 @@ export function ApplicationsPage() {
   const { data: apps, isLoading } = useQuery({
     queryKey: ['applications', user?.id],
     queryFn: async (): Promise<AppEntry[]> => {
-      const res = await fetch('/api/v1/applications', {
+      const res = await apiFetch('/api/v1/applications', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -57,7 +58,7 @@ export function ApplicationsPage() {
   const { data: analytics } = useQuery({
     queryKey: ['applications-analytics', user?.id],
     queryFn: async (): Promise<AnalyticsData> => {
-      const res = await fetch('/api/v1/applications/analytics', {
+      const res = await apiFetch('/api/v1/applications/analytics', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -69,7 +70,7 @@ export function ApplicationsPage() {
   const { data: patterns } = useQuery({
     queryKey: ['rejection-patterns', user?.id],
     queryFn: async (): Promise<PatternData> => {
-      const res = await fetch('/api/v1/applications/rejection-patterns', {
+      const res = await apiFetch('/api/v1/applications/rejection-patterns', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -105,7 +106,7 @@ export function ApplicationsPage() {
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault()
     if (!company.trim() || !role.trim()) return
-    const res = await fetch('/api/v1/applications', {
+    const res = await apiFetch('/api/v1/applications', {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -127,7 +128,7 @@ export function ApplicationsPage() {
   }
 
   const handleStatusChange = async (id: string, nextStatus: string) => {
-    await fetch(`/api/v1/applications/${id}`, {
+    await apiFetch(`/api/v1/applications/${id}`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -140,7 +141,7 @@ export function ApplicationsPage() {
   }
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/v1/applications/${id}`, {
+    await apiFetch(`/api/v1/applications/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

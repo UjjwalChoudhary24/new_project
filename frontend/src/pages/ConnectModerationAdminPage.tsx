@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface ModReport {
   id: string
@@ -21,7 +22,7 @@ export function ConnectModerationAdminPage() {
   const { data: reports, isLoading } = useQuery({
     queryKey: ['connect-admin-reports'],
     queryFn: async (): Promise<ModReport[]> => {
-      const res = await fetch('/api/v1/connect/admin/reports', {
+      const res = await apiFetch('/api/v1/connect/admin/reports', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -31,7 +32,7 @@ export function ConnectModerationAdminPage() {
   })
 
   const resolve = async (id: string, statusVal: string, hideContent: boolean) => {
-    const res = await fetch(`/api/v1/connect/admin/reports/${id}`, {
+    const res = await apiFetch(`/api/v1/connect/admin/reports/${id}`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {

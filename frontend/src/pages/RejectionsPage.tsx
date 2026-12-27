@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface RejectionReport {
   id: string
@@ -35,7 +36,7 @@ export function RejectionsPage() {
   const { data: reports, isLoading } = useQuery({
     queryKey: ['rejection-analyses', user?.id],
     queryFn: async (): Promise<RejectionReport[]> => {
-      const res = await fetch('/api/v1/rejections', {
+      const res = await apiFetch('/api/v1/rejections', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -76,7 +77,7 @@ export function RejectionsPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const res = await fetch('/api/v1/rejections/analyze-email', {
+      const res = await apiFetch('/api/v1/rejections/analyze-email', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -104,7 +105,7 @@ export function RejectionsPage() {
   }
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/v1/rejections/${id}`, {
+    const res = await apiFetch(`/api/v1/rejections/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

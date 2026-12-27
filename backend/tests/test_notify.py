@@ -86,6 +86,89 @@ def test_resend_api_key_alias_and_seventeen_templates() -> None:
     assert len(DEFAULT_TEMPLATES) == 17
 
 
+async def test_brevo_smtp_adapter_starttls_and_secret_safety() -> None:
+    import smtplib
+    from unittest.mock import MagicMock
+
+    from app.services.notify_providers import send_email_via_provider
+
+    # Missing SMTP password -> NOT configured (honest failure)
+    unconf = Settings(email_provider="brevo", smtp_username="user@smtp-brevo.com")
+    assert unconf.is_email_configured is False
+    fail_unconf = await send_email_via_provider(
+        to_email="dest@example.com",
+        subject="Test",
+        html_body="<p>Hi</p>",
+        text_body="Hi",
+        settings=unconf,
+    )
+    assert fail_unconf.ok is False and fail_unconf.provider == "brevo"
+
+    # Configured Brevo SMTP uses STARTTLS + login + send_message
+    cfg = Settings(
+        email_provider="brevo",
+        smtp_host="smtp-relay.brevo.com",
+        smtp_port=587,
+        smtp_username="owner@smtp-brevo.com",
+        smtp_password=SecretStr("xsmtpsib-super-secret-never-leak"),
+        email_from="ujjwalkumarchoudhary337@gmail.com",
+        email_from_name="HireProof AI",
+    )
+    assert cfg.is_email_configured is True
+
+    mock_server = MagicMock()
+    mock_smtp_cls = MagicMock()
+    mock_smtp_cls.return_value.__enter__.return_value = mock_server
+
+    with patch("app.services.notify_providers.smtplib.SMTP", mock_smtp_cls):
+        ok_res = await send_email_via_provider(
+            to_email="recipient@example.com",
+            subject="Your HireProof AI code",
+            html_body="<p>Code</p>",
+            text_body="Code",
+            settings=cfg,
+        )
+    assert ok_res.ok is True and ok_res.provider == "brevo"
+    mock_smtp_cls.assert_called_once_with("smtp-relay.brevo.com", 587, timeout=10.0)
+    mock_server.starttls.assert_called_once()
+    mock_server.login.assert_called_once_with(
+        "owner@smtp-brevo.com", "xsmtpsib-super-secret-never-leak"
+    )
+    mock_server.send_message.assert_called_once()
+
+    # Auth error must NEVER leak SMTP password or username
+    mock_server.login.side_effect = smtplib.SMTPAuthenticationError(
+        535, b"Bad credentials xsmtpsib-super-secret-never-leak"
+    )
+    with patch("app.services.notify_providers.smtplib.SMTP", mock_smtp_cls):
+        auth_err = await send_email_via_provider(
+            to_email="recipient@example.com",
+            subject="Test",
+            html_body="<p>Code</p>",
+            text_body="Code",
+            settings=cfg,
+        )
+    assert auth_err.ok is False
+    assert "xsmtpsib-super-secret-never-leak" not in (auth_err.error_summary or "")
+    assert "owner@smtp-brevo.com" not in (auth_err.error_summary or "")
+
+    # Sender refused surfaces clear message (e.g. unverified Brevo sender)
+    mock_server.login.side_effect = None
+    mock_server.send_message.side_effect = smtplib.SMTPSenderRefused(
+        550, b"Sender not verified", "ujjwalkumarchoudhary337@gmail.com"
+    )
+    with patch("app.services.notify_providers.smtplib.SMTP", mock_smtp_cls):
+        sender_err = await send_email_via_provider(
+            to_email="recipient@example.com",
+            subject="Test",
+            html_body="<p>Code</p>",
+            text_body="Code",
+            settings=cfg,
+        )
+    assert sender_err.ok is False
+    assert "EMAIL_FROM" in (sender_err.error_summary or "")
+
+
 async def test_notify_otp_consent_unsubscribe_idempotency_and_rbac(
     notify_env: tuple[httpx.AsyncClient, async_sessionmaker[AsyncSession]],
 ) -> None:

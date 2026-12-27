@@ -6,6 +6,7 @@ backend environment and are never returned to clients or logged.
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -69,12 +70,18 @@ class Settings(BaseSettings):
     adzuna_country: str = "in"
 
     # HireProof Notify: Email & SMS OTP provider configuration (optional until configured)
-    email_provider: Literal["none", "resend", "sendgrid", "smtp"] = "none"
+    email_provider: Literal["none", "resend", "sendgrid", "smtp", "brevo"] = "none"
     email_api_key: SecretStr | None = None
     resend_api_key: SecretStr | None = None
     email_from: str = "no-reply@hireproof.ai"
     email_from_name: str = "HireProof AI"
     email_reply_to: str | None = None
+    # Brevo / generic SMTP configuration (credentials strictly in env vars)
+    smtp_host: str = "smtp-relay.brevo.com"
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_use_tls: bool = True
 
     sms_provider: Literal["none", "msg91", "twilio"] = "none"
     sms_api_key: SecretStr | None = None
@@ -97,11 +104,34 @@ class Settings(BaseSettings):
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("DATABASE_URL must not be empty.")
-        # Normalize cloud-provider Postgres URLs (e.g. Render/Heroku) for SQLAlchemy asyncpg.
+        # Normalize cloud-provider Postgres URLs (e.g. Neon/Render/Heroku) for asyncpg.
         if cleaned.startswith("postgres://"):
             cleaned = "postgresql+asyncpg://" + cleaned[len("postgres://") :]
         elif cleaned.startswith("postgresql://"):
             cleaned = "postgresql+asyncpg://" + cleaned[len("postgresql://") :]
+
+        # asyncpg does not accept libpq params like `sslmode` or `channel_binding`.
+        if cleaned.startswith("postgresql+asyncpg://"):
+            parts = urlsplit(cleaned)
+            if parts.query:
+                params = parse_qsl(parts.query, keep_blank_values=True)
+                ssl_mode: str | None = None
+                filtered: list[tuple[str, str]] = []
+                for k, v in params:
+                    lk = k.lower()
+                    if lk == "sslmode":
+                        ssl_mode = v.lower()
+                    elif lk == "channel_binding":
+                        continue
+                    else:
+                        filtered.append((k, v))
+                if ssl_mode in {"require", "verify-ca", "verify-full"} and not any(
+                    k.lower() == "ssl" for k, _ in filtered
+                ):
+                    filtered.append(("ssl", "require"))
+                cleaned = urlunsplit(
+                    (parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment)
+                )
         return cleaned
 
     @model_validator(mode="after")
@@ -151,8 +181,26 @@ class Settings(BaseSettings):
                 return val
         return None
 
+    def get_smtp_password(self) -> str | None:
+        """Internal helper for backend SMTP adapters only — never log or serialize."""
+        if not self.smtp_password:
+            return None
+        val = self.smtp_password.get_secret_value().strip()
+        return val or None
+
+    @property
+    def is_smtp_configured(self) -> bool:
+        return bool(
+            self.smtp_host.strip()
+            and self.smtp_port > 0
+            and (self.smtp_username or "").strip()
+            and self.get_smtp_password()
+        )
+
     @property
     def is_email_configured(self) -> bool:
+        if self.email_provider in {"brevo", "smtp"}:
+            return self.is_smtp_configured
         return bool(self.email_provider != "none" and self.get_active_email_key())
 
     @property

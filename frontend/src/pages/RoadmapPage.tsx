@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface RoadmapItemData {
   id: string
@@ -40,7 +41,7 @@ export function RoadmapPage() {
   const { data: roadmaps, isLoading } = useQuery({
     queryKey: ['roadmaps', user?.id],
     queryFn: async (): Promise<RoadmapData[]> => {
-      const res = await fetch('/api/v1/roadmaps', {
+      const res = await apiFetch('/api/v1/roadmaps', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -74,7 +75,7 @@ export function RoadmapPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const res = await fetch('/api/v1/roadmaps/generate', {
+      const res = await apiFetch('/api/v1/roadmaps/generate', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -100,7 +101,7 @@ export function RoadmapPage() {
   }
 
   const toggleItem = async (roadmapId: string, item: RoadmapItemData) => {
-    await fetch(`/api/v1/roadmaps/${roadmapId}/items/${item.id}`, {
+    await apiFetch(`/api/v1/roadmaps/${roadmapId}/items/${item.id}`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -113,7 +114,7 @@ export function RoadmapPage() {
   }
 
   const deleteRoadmap = async (id: string) => {
-    await fetch(`/api/v1/roadmaps/${id}`, {
+    await apiFetch(`/api/v1/roadmaps/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

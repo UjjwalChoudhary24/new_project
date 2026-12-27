@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 type PrefsMap = Record<string, boolean>
 
@@ -44,7 +45,7 @@ export function NotifySettingsPage() {
   const { data: prefs, isLoading } = useQuery({
     queryKey: ['notify-prefs'],
     queryFn: async (): Promise<PrefsMap> => {
-      const res = await fetch('/api/v1/notify/preferences', {
+      const res = await apiFetch('/api/v1/notify/preferences', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -56,7 +57,7 @@ export function NotifySettingsPage() {
   const { data: contacts } = useQuery({
     queryKey: ['notify-contacts'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/notify/contacts', {
+      const res = await apiFetch('/api/v1/notify/contacts', {
         credentials: 'include',
         headers: authHeader,
       })
@@ -74,7 +75,7 @@ export function NotifySettingsPage() {
 
   const togglePref = async (key: string, nextVal: boolean) => {
     setMsg(null)
-    const res = await fetch('/api/v1/notify/preferences', {
+    const res = await apiFetch('/api/v1/notify/preferences', {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeader },
@@ -89,7 +90,7 @@ export function NotifySettingsPage() {
   const sendLinkOtp = async (e: FormEvent) => {
     e.preventDefault()
     setMsg(null)
-    const res = await fetch('/api/v1/notify/contacts/request-otp', {
+    const res = await apiFetch('/api/v1/notify/contacts/request-otp', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeader },
@@ -107,7 +108,7 @@ export function NotifySettingsPage() {
   const verifyLinkOtp = async (e: FormEvent) => {
     e.preventDefault()
     setMsg(null)
-    const res = await fetch('/api/v1/notify/contacts/verify', {
+    const res = await apiFetch('/api/v1/notify/contacts/verify', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeader },

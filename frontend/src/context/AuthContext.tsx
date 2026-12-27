@@ -31,6 +31,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+let refreshInFlight: ReturnType<typeof authApi.refresh> | null = null
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Access token is kept strictly in memory (never localStorage) to mitigate XSS.
@@ -40,8 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true
-    authApi
-      .refresh()
+    // Deduplicate concurrent mount calls (e.g., React StrictMode) so single-use
+    // refresh token rotation never revokes the newly issued cookie.
+    if (!refreshInFlight) {
+      refreshInFlight = authApi.refresh().finally(() => {
+        refreshInFlight = null
+      })
+    }
+    refreshInFlight
       .then((res) => {
         if (!active) return
         setUser(res.user)
@@ -68,19 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const loginWithEmailOtp = useCallback(async (email: string, code: string): Promise<User> => {
-    const response = await fetch('/api/v1/notify/auth/email-otp/verify', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, code }),
-    })
-    const payload = await response.json()
-    if (!response.ok) {
-      throw new Error(payload?.error?.message || 'OTP verification failed.')
-    }
-    setUser(payload.user as User)
-    setAccessToken(String(payload.access_token))
-    return payload.user as User
+    const res = await authApi.verifyLoginEmailOtp({ email, code })
+    setUser(res.user)
+    setAccessToken(res.access_token)
+    return res.user
   }, [])
 
   const requestRegistrationOtp = useCallback(async (email: string) => {

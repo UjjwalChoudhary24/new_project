@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
+import { apiFetch } from '@/lib/api'
 
 export function SettingsPage() {
   const { user, accessToken, logout } = useAuth()
@@ -15,7 +16,7 @@ export function SettingsPage() {
 
   const handleExport = async () => {
     if (!accessToken) return
-    const res = await fetch('/api/v1/auth/export', {
+    const res = await apiFetch('/api/v1/auth/export', {
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },
     })
@@ -32,7 +33,7 @@ export function SettingsPage() {
 
   const handleDeleteAccount = async () => {
     if (!accessToken || confirmText !== 'DELETE') return
-    const res = await fetch('/api/v1/auth/me', {
+    const res = await apiFetch('/api/v1/auth/me', {
       method: 'DELETE',
       credentials: 'include',
       headers: { Authorization: `Bearer ${accessToken}` },

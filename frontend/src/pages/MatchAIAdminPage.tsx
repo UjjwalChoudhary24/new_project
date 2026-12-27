@@ -3,13 +3,14 @@ import { useAuth } from '@/context/AuthContext'
 import { Badge } from '@/components/ui/Badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 export function MatchAIAdminPage() {
   const { accessToken } = useAuth()
   const { data, isLoading } = useQuery({
     queryKey: ['matchai-admin-metrics'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/matchai/admin/metrics', {
+      const res = await apiFetch('/api/v1/matchai/admin/metrics', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })

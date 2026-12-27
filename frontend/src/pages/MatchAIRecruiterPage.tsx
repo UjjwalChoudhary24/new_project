@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { apiFetch } from '@/lib/api'
 
 interface RecJob {
   id: string
@@ -76,7 +77,7 @@ export function MatchAIRecruiterPage() {
   const { data: jobs } = useQuery({
     queryKey: ['recruiter-jobs', user?.id],
     queryFn: async (): Promise<RecJob[]> => {
-      const res = await fetch('/api/v1/recruiter/jobs', {
+      const res = await apiFetch('/api/v1/recruiter/jobs', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -90,7 +91,7 @@ export function MatchAIRecruiterPage() {
   const { data: jobReq } = useQuery({
     queryKey: ['matchai-job-req', activeJobId],
     queryFn: async (): Promise<JobReqData> => {
-      const res = await fetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/requirements`, {
+      const res = await apiFetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/requirements`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -107,7 +108,7 @@ export function MatchAIRecruiterPage() {
   const { data: matches, isLoading: matchesLoading } = useQuery({
     queryKey: ['matchai-rec-matches', activeJobId],
     queryFn: async (): Promise<CandidateMatch[]> => {
-      const res = await fetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/candidates`, {
+      const res = await apiFetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/candidates`, {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -119,7 +120,7 @@ export function MatchAIRecruiterPage() {
   const { data: fbHistory } = useQuery({
     queryKey: ['matchai-rec-feedback'],
     queryFn: async (): Promise<RecruiterFeedbackRow[]> => {
-      const res = await fetch('/api/v1/matchai/recruiter/feedback', {
+      const res = await apiFetch('/api/v1/matchai/recruiter/feedback', {
         credentials: 'include',
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -131,7 +132,7 @@ export function MatchAIRecruiterPage() {
   const saveRequirements = async (e: FormEvent) => {
     e.preventDefault()
     if (!activeJobId) return
-    const res = await fetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/requirements`, {
+    const res = await apiFetch(`/api/v1/matchai/recruiter/jobs/${activeJobId}/requirements`, {
       method: 'PUT',
       credentials: 'include',
       headers: {
@@ -156,7 +157,7 @@ export function MatchAIRecruiterPage() {
     matchId: string,
     body: { is_shortlisted?: boolean; invitation_status?: string },
   ) => {
-    const res = await fetch(`/api/v1/matchai/recruiter/matches/${matchId}/action`, {
+    const res = await apiFetch(`/api/v1/matchai/recruiter/matches/${matchId}/action`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -175,7 +176,7 @@ export function MatchAIRecruiterPage() {
     e.preventDefault()
     if (!fbTarget || !activeJobId) return
     setMsg(null)
-    const res = await fetch('/api/v1/matchai/recruiter/feedback', {
+    const res = await apiFetch('/api/v1/matchai/recruiter/feedback', {
       method: 'POST',
       credentials: 'include',
       headers: {
