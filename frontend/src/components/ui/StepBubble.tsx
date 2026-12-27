@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { Button } from './Button'
-import { Card, CardContent } from './Card'
 
 export interface StepBubbleProps {
   title: string
@@ -11,21 +10,25 @@ export interface StepBubbleProps {
   className?: string
 }
 
+/**
+ * Centered puffy pill card (#say) directly beneath the winding clay path.
+ */
 export function StepBubble({ title, description, actionLabel, href, className }: StepBubbleProps) {
   return (
-    <Card variant="standard" aria-live="polite" className={className}>
-      <CardContent className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="min-w-0 space-y-1">
-          <h2 className="text-[20px] font-bold text-ink">{title}</h2>
-          <p className="max-w-[60ch] text-[15px] text-ink-muted">{description}</p>
-        </div>
-        <Link to={href} className="w-full shrink-0 sm:w-auto">
-          <Button className="w-full sm:w-auto">
+    <div
+      aria-live="polite"
+      className={`mx-auto max-w-[520px] rounded-[44px] bg-surface px-7 py-6 text-center shadow-clay-soft ${className ?? ''}`}
+    >
+      <h2 className="font-display text-[28px] leading-tight text-ink">{title}</h2>
+      <p className="mx-auto mt-2 max-w-[44ch] text-[16px] text-ink-muted">{description}</p>
+      <div className="mt-5 flex justify-center">
+        <Link to={href}>
+          <Button size="lg">
             {actionLabel}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </Link>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

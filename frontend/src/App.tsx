@@ -9,6 +9,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout'
 import { CandidateLayout } from '@/components/layout/CandidateLayout'
 import { ConnectRoleLayout } from '@/components/layout/ConnectRoleLayout'
 import { RecruiterLayout } from '@/components/layout/RecruiterLayout'
+import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ToastProvider } from '@/components/ui/Toast'
 import { TooltipProvider } from '@/components/ui/Tooltip'
@@ -99,7 +100,8 @@ export function App() {
           <ToastProvider>
             <AuthProvider>
               <BrowserRouter>
-            <Suspense fallback={<RouteFallback />}>
+                <SmoothScrollProvider>
+                  <Suspense fallback={<RouteFallback />}>
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<LandingPage />} />
@@ -241,6 +243,7 @@ export function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
+                </SmoothScrollProvider>
               </BrowserRouter>
             </AuthProvider>
           </ToastProvider>

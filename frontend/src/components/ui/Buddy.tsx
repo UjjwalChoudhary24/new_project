@@ -11,71 +11,72 @@ export interface BuddyProps {
 }
 
 /**
- * OpportuneX clay buddy: a friendly lavender blob (#C9B6FF) drawn in SVG.
+ * Friendly lavender clay blob matching the preview's exact organic puffy shape & inset lighting.
  * Never place on admin pages, rejection insights, errors, or delete dialogs.
  */
 export function Buddy({ face = 'hello', size = 'md', bob = false, className }: BuddyProps) {
-  const px = size === 'sm' ? 56 : size === 'lg' ? 116 : 84
+  const scale = size === 'sm' ? 0.56 : size === 'lg' ? 1 : 0.78
 
   return (
-    <svg
-      width={px}
-      height={px}
-      viewBox="0 0 120 112"
+    <div
       aria-hidden="true"
-      className={cn('shrink-0 select-none', bob && 'animate-buddy-bob', className)}
+      className={cn('relative inline-flex items-center justify-center shrink-0', className)}
+      style={{ width: 150 * scale, height: 135 * scale }}
     >
-      <defs>
-        <radialGradient id="opp-buddy-grad" cx="35%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#E1D5FF" />
-          <stop offset="60%" stopColor="#C9B6FF" />
-          <stop offset="100%" stopColor="#A992F0" />
-        </radialGradient>
-        <filter id="opp-buddy-shadow" x="-20%" y="-20%" width="140%" height="145%">
-          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#35244A" floodOpacity="0.18" />
-        </filter>
-      </defs>
-      {/* Organic clay body */}
-      <path
-        d="M60 12C88 12 106 32 106 60C106 86 88 100 60 100C32 100 14 86 14 60C14 32 32 12 60 12Z"
-        fill="url(#opp-buddy-grad)"
-        filter="url(#opp-buddy-shadow)"
-      />
-      {/* Top specular highlight */}
-      <ellipse cx="44" cy="30" rx="14" ry="7" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 44 30)" />
-      {/* Soft cheek blush */}
-      <ellipse cx="36" cy="64" rx="7" ry="4.5" fill="#FF9FB2" opacity="0.6" />
-      <ellipse cx="84" cy="64" rx="7" ry="4.5" fill="#FF9FB2" opacity="0.6" />
+      <div
+        className={cn('relative', bob && 'animate-buddy-bob')}
+        style={{
+          width: 150,
+          height: 135,
+          transform: `scale(${scale})`,
+          transformOrigin: 'center center',
+          borderRadius: '48% 52% 45% 55% / 58% 56% 44% 42%',
+          background: 'var(--clay-lavender)',
+          boxShadow:
+            'inset -10px -12px 20px rgb(53 36 74 / 0.18), inset 10px 12px 20px rgb(255 255 255 / 0.52), 0 18px 28px rgb(53 36 74 / 0.15)',
+        }}
+      >
+        {/* Left & right eyes */}
+        <span
+          className={cn(
+            'absolute rounded-full',
+            face === 'happy'
+              ? 'left-[42px] top-[54px] h-[10px] w-[18px] rounded-t-full border-[4.5px] border-b-0 border-clay-ink bg-transparent'
+              : 'left-[45px] top-[52px] h-[18px] w-[14px] bg-clay-ink',
+          )}
+        />
+        <span
+          className={cn(
+            'absolute rounded-full',
+            face === 'happy'
+              ? 'left-[90px] top-[54px] h-[10px] w-[18px] rounded-t-full border-[4.5px] border-b-0 border-clay-ink bg-transparent'
+              : 'left-[92px] top-[52px] h-[18px] w-[14px] bg-clay-ink',
+          )}
+        />
 
-      {/* Eyes */}
-      {face === 'happy' ? (
-        <>
-          <path d="M39 54 Q46 47 53 54" fill="none" stroke="#35244A" strokeWidth="4.5" strokeLinecap="round" />
-          <path d="M67 54 Q74 47 81 54" fill="none" stroke="#35244A" strokeWidth="4.5" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <circle cx="46" cy={face === 'thinking' ? 50 : 53} r="5.5" fill="#35244A" />
-          <circle cx="74" cy={face === 'thinking' ? 50 : 53} r="5.5" fill="#35244A" />
-          <circle cx="48" cy={face === 'thinking' ? 48 : 51} r="1.8" fill="#FFFFFF" />
-          <circle cx="76" cy={face === 'thinking' ? 48 : 51} r="1.8" fill="#FFFFFF" />
-        </>
-      )}
+        {/* Soft cheeks */}
+        <span className="absolute left-[26px] top-[72px] h-[10px] w-[16px] rounded-full bg-clay-pink/60" />
+        <span className="absolute left-[108px] top-[72px] h-[10px] w-[16px] rounded-full bg-clay-pink/60" />
 
-      {/* Mouth */}
-      {face === 'hello' && (
-        <path d="M49 69 Q60 79 71 69" fill="none" stroke="#35244A" strokeWidth="4.2" strokeLinecap="round" />
-      )}
-      {face === 'happy' && (
-        <path d="M46 67 Q60 84 74 67 Z" fill="#35244A" />
-      )}
-      {face === 'thinking' && (
-        <>
-          <path d="M51 71 Q60 67 69 72" fill="none" stroke="#35244A" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="94" cy="24" r="5" fill="#FFFFFF" opacity="0.9" />
-          <circle cx="104" cy="14" r="8" fill="#FFFFFF" opacity="0.9" />
-        </>
-      )}
-    </svg>
+        {/* Smile */}
+        {face === 'thinking' ? (
+          <>
+            <span className="absolute left-[63px] top-[86px] h-[6px] w-[24px] rounded-full bg-clay-ink" />
+            <span className="absolute -right-2 top-3 h-3 w-3 rounded-full bg-white/90 shadow-sm" />
+            <span className="absolute -right-6 -top-2 h-5 w-5 rounded-full bg-white/90 shadow-sm" />
+          </>
+        ) : (
+          <i
+            className="absolute left-[58px] top-[80px] block h-[17px] w-[34px]"
+            style={{
+              border: '5px solid #35244A',
+              borderTop: 0,
+              borderRadius: '0 0 40px 40px',
+              background: face === 'happy' ? '#35244A' : 'transparent',
+            }}
+          />
+        )}
+      </div>
+    </div>
   )
 }

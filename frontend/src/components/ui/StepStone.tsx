@@ -12,15 +12,8 @@ export interface StepStoneProps {
   compact?: boolean
 }
 
-const STATE_WORD: Record<StepStoneState, string> = {
-  done: 'Done',
-  now: 'Now',
-  ahead: 'Ahead',
-}
-
 /**
- * Tactile clay stepping stone (matte finish — NOT glossy like verified skills).
- * Fixed clay fills with #35244A ink text in both light & dark themes.
+ * Organic puffy clay stepping stone matching the preview's shape, shadow, and thick ink selection ring.
  */
 export function StepStone({
   label,
@@ -35,15 +28,17 @@ export function StepStone({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      style={{ borderRadius: '50% 46% 52% 48% / 48% 52% 46% 50%' }}
+      style={{ borderRadius: '50% 46% 52% 48%' }}
       className={cn(
-        'group inline-flex flex-col items-center justify-center gap-0.5 text-center font-extrabold text-clay-ink shadow-clay-raised transition-all duration-150',
-        'hover:-translate-y-1 active:scale-95',
-        compact ? 'min-h-[60px] min-w-[78px] px-3 py-2 text-[13px]' : 'h-[88px] w-[108px] px-3 text-[15px]',
+        'inline-flex flex-col items-center justify-center gap-0.5 text-center font-extrabold text-clay-ink shadow-clay-raised transition-all duration-200',
+        'hover:-translate-y-1.5 active:scale-[0.93]',
+        compact
+          ? 'min-h-[60px] min-w-[82px] px-3 py-2 text-[14px]'
+          : 'h-[88px] w-[108px] px-2 text-[16px]',
         state === 'done' && 'bg-clay-mint',
-        state === 'now' && 'bg-clay-sun ring-[3px] ring-ink ring-offset-2 ring-offset-canvas',
+        state === 'now' && 'bg-clay-sun',
         state === 'ahead' && 'bg-clay-pink',
-        selected && state !== 'now' && 'ring-[3px] ring-brand ring-offset-2 ring-offset-canvas',
+        selected && 'outline outline-[5px] outline-ink outline-offset-2',
         className,
       )}
     >
@@ -51,7 +46,9 @@ export function StepStone({
         {state === 'done' && <Check className="h-4 w-4 shrink-0 stroke-[3]" aria-hidden="true" />}
         <span>{label}</span>
       </span>
-      <span className="text-[13px] font-bold opacity-85">{STATE_WORD[state]}</span>
+      <span className="text-[13px] font-bold opacity-80">
+        {state === 'done' ? 'Done' : state === 'now' ? 'Now' : 'Ahead'}
+      </span>
     </button>
   )
 }

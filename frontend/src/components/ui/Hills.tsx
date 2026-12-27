@@ -1,22 +1,17 @@
 import { cn } from '@/lib/utils'
 
+/**
+ * Smooth domed clay hill spanning full width — matches the preview landscape silhouette.
+ */
 export function Hills({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 1200 130"
-      preserveAspectRatio="none"
+    <div
       aria-hidden="true"
-      className={cn('block h-16 w-full sm:h-24', className)}
-    >
-      <path
-        d="M0 78 C220 12, 420 120, 680 56 C890 4, 1060 92, 1200 42 L1200 130 L0 130 Z"
-        fill="var(--hill)"
-        opacity="0.72"
-      />
-      <path
-        d="M0 98 C280 42, 520 126, 820 74 C990 44, 1110 100, 1200 76 L1200 130 L0 130 Z"
-        fill="var(--hill)"
-      />
-    </svg>
+      className={cn(
+        'h-24 w-full bg-hill sm:h-32',
+        className,
+      )}
+      style={{ borderRadius: '50% 50% 0 0 / 100% 100% 0 0' }}
+    />
   )
 }
