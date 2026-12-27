@@ -18,7 +18,6 @@ import {
   Sparkles,
   Sun,
   Tag,
-  Target,
   UserCircle,
   Users,
 } from 'lucide-react'
@@ -156,9 +155,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-[1120px] px-4 md:px-6">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="space-y-3 md:col-span-4">
-              <Link to="/" className="inline-flex items-center gap-2.5 text-ink">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-clay-sm bg-clay-sun text-clay-ink shadow-clay-raised">
-                  <Target className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              <Link to="/" className="inline-flex items-center gap-3 text-ink">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-clay-sm bg-[#F9F3F1] shadow-clay-raised">
+                  <img
+                    src="/opportunex-mark.png"
+                    alt=""
+                    className="h-full w-full object-cover"
+                    width={44}
+                    height={44}
+                  />
                 </span>
                 <span className="font-display text-[22px] font-bold tracking-tight">
                   OpportuneX
@@ -209,9 +214,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             to="/"
             aria-label="OpportuneX home"
             title="OpportuneX"
-            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-pill bg-clay-sun text-clay-ink shadow-clay-raised transition-transform duration-150 hover:-translate-y-0.5 active:scale-95"
+            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-pill bg-[#F9F3F1] shadow-clay-raised transition-transform duration-150 hover:-translate-y-0.5 active:scale-95"
           >
-            <Target className="h-[18px] w-[18px] stroke-[2.5]" aria-hidden="true" />
+            <img
+              src="/opportunex-mark.png"
+              alt="OpportuneX"
+              className="h-full w-full object-cover"
+              width={42}
+              height={42}
+            />
           </Link>
 
           <span aria-hidden="true" className="mx-0.5 h-6 w-px shrink-0 bg-line/85" />

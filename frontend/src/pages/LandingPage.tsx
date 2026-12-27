@@ -283,9 +283,18 @@ export function LandingPage() {
       {/* Hero — open sky from pixel 0, no top bar clutter */}
       <section className="relative overflow-hidden pt-10 sm:pt-16">
         <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center md:px-6">
-          <Badge tone="brand" className="mb-5 px-3.5 py-1 text-[13px] font-extrabold">
-            AI-powered career intelligence platform
-          </Badge>
+          <div className="mb-5 inline-flex items-center gap-2.5 rounded-pill border border-line/80 bg-surface py-1.5 pl-1.5 pr-4 shadow-clay-soft">
+            <img
+              src="/opportunex-mark.png"
+              alt=""
+              className="h-8 w-8 rounded-pill bg-[#F9F3F1] object-cover"
+              width={32}
+              height={32}
+            />
+            <span className="text-[13px] font-extrabold text-brand">
+              OpportuneX · AI Career Intelligence
+            </span>
+          </div>
 
           <Buddy face="hello" size="md" bob className="mb-5" />
 

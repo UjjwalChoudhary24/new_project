@@ -99,11 +99,21 @@ export function CapsuleNav({
             aria-label={brandLabel}
             title={brandLabel}
             className={cn(
-              'flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-pill text-clay-ink shadow-clay-raised transition-transform duration-150 hover:-translate-y-0.5 active:scale-95',
-              brandTone === 'mint' ? 'bg-clay-mint' : 'bg-clay-sun',
+              'flex h-[42px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-pill bg-[#F9F3F1] shadow-clay-raised transition-transform duration-150 hover:-translate-y-0.5 active:scale-95',
+              brandTone === 'mint' && 'ring-2 ring-clay-mint',
             )}
           >
-            <BrandIcon className="h-[18px] w-[18px] stroke-[2.5]" aria-hidden="true" />
+            {brandTone === 'sun' ? (
+              <img
+                src="/opportunex-mark.png"
+                alt=""
+                className="h-full w-full object-cover"
+                width={42}
+                height={42}
+              />
+            ) : (
+              <BrandIcon className="h-[18px] w-[18px] stroke-[2.5] text-[#1f2440]" aria-hidden="true" />
+            )}
           </Link>
 
           <span aria-hidden="true" className="mx-0.5 h-6 w-px shrink-0 bg-line/85" />
