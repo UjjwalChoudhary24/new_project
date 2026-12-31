@@ -3,6 +3,7 @@
 import secrets
 from datetime import UTC, datetime
 
+from firebase_admin import auth as firebase_auth
 from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +13,7 @@ from app.api.deps import get_current_user
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exceptions import AppError
+from app.core.firebase import verify_firebase_id_token
 from app.core.rate_limit import SlidingWindowRateLimiter, auth_rate_limiter
 from app.core.security import (
     REFRESH_COOKIE_NAME,
@@ -25,6 +27,7 @@ from app.models.document import UploadedDocument
 from app.models.notify import EmailDeliveryLog, VerifiedContact
 from app.models.user import CandidateProfile, RefreshToken, User
 from app.schemas.auth import (
+    FirebaseRegisterRequest,
     LoginRequest,
     MessageResponse,
     RegisterRequest,
@@ -354,6 +357,157 @@ async def register(
     )
     return await _complete_verified_registration(
         payload=verified_payload, request=request, response=response, db=db
+    )
+
+
+@router.post(
+    "/register/firebase",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Register using Firebase verified email",
+)
+async def register_with_firebase(
+    payload: FirebaseRegisterRequest,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    client_ip = request.client.host if request.client else "unknown"
+
+    register_verify_ip_limiter.check(f"firebase_reg_ip:{client_ip}")
+    register_verify_email_limiter.check(
+        f"firebase_reg_email:{payload.email}"
+    )
+
+    try:
+        decoded_token = verify_firebase_id_token(
+            payload.firebase_id_token
+        )
+    except (
+        firebase_auth.InvalidIdTokenError,
+        firebase_auth.RevokedIdTokenError,
+    ) as exc:
+        raise AppError(
+            "Firebase verification is invalid or expired. Please verify your email again.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            code="firebase_token_invalid",
+        ) from exc
+
+    firebase_email = str(
+        decoded_token.get("email", "")
+    ).strip().lower()
+
+    if decoded_token.get("email_verified") is not True:
+        raise AppError(
+            "Please verify your email address before creating an account.",
+            status_code=status.HTTP_403_FORBIDDEN,
+            code="email_not_verified",
+        )
+
+    if firebase_email != payload.email:
+        raise AppError(
+            "Firebase verified email does not match the registration email.",
+            status_code=status.HTTP_403_FORBIDDEN,
+            code="firebase_email_mismatch",
+        )
+
+    existing_user = (
+        await db.execute(
+            select(User.id).where(User.email == payload.email)
+        )
+    ).scalar_one_or_none()
+
+    if existing_user is not None:
+        raise AppError(
+            "An account with this email already exists. Please sign in instead.",
+            status_code=status.HTTP_409_CONFLICT,
+            code="email_already_exists",
+        )
+
+    existing_contact = (
+        await db.execute(
+            select(VerifiedContact.id).where(
+                VerifiedContact.contact_type == "email",
+                VerifiedContact.contact_value == payload.email,
+            )
+        )
+    ).scalar_one_or_none()
+
+    if existing_contact is not None:
+        raise AppError(
+            "This email address is already verified on another account.",
+            status_code=status.HTTP_409_CONFLICT,
+            code="email_already_exists",
+        )
+
+    now = datetime.now(UTC)
+
+    user = User(
+        email=payload.email,
+        password_hash=hash_password(payload.password),
+        full_name=payload.full_name,
+        account_role=payload.account_role,
+        email_verified_at=now,
+    )
+
+    try:
+        db.add(user)
+        await db.flush()
+
+        if payload.account_role == "candidate":
+            db.add(
+                CandidateProfile(
+                    user_id=user.id,
+                    completion_score=0,
+                    target_roles=[],
+                )
+            )
+
+        db.add(
+            VerifiedContact(
+                user_id=user.id,
+                contact_type="email",
+                contact_value=payload.email,
+                is_primary=True,
+                verified_at=now,
+            )
+        )
+
+        raw_refresh, refresh_hash, expires_at = generate_refresh_token()
+
+        db.add(
+            RefreshToken(
+                user_id=user.id,
+                token_hash=refresh_hash,
+                expires_at=expires_at,
+                user_agent=(
+                    request.headers.get("user-agent") or ""
+                )[:300] or None,
+            )
+        )
+
+        await db.commit()
+        await db.refresh(user)
+
+    except IntegrityError as exc:
+        await db.rollback()
+        raise AppError(
+            "An account with this email already exists. Please sign in instead.",
+            status_code=status.HTTP_409_CONFLICT,
+            code="email_already_exists",
+        ) from exc
+
+    access_token, expires_in = create_access_token(
+        user_id=user.id,
+        role=user.account_role,
+    )
+
+    _set_refresh_cookie(response, raw_refresh)
+
+    return TokenResponse(
+        access_token=access_token,
+        expires_in=expires_in,
+        user=UserResponse.model_validate(user),
     )
 
 

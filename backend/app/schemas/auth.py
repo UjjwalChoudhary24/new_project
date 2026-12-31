@@ -6,7 +6,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-
 class RegistrationOTPRequest(BaseModel):
     email: EmailStr
 
@@ -14,7 +13,6 @@ class RegistrationOTPRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
-
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
@@ -63,6 +61,26 @@ class RegisterVerifyRequest(BaseModel):
         cleaned = value.strip()
         if not cleaned.isdigit() or len(cleaned) != 6:
             raise ValueError("Verification code must be exactly 6 digits.")
+        return cleaned
+
+class FirebaseRegisterRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=150)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    account_role: Literal["candidate", "recruiter"] = "candidate"
+    firebase_id_token: str = Field(min_length=100, max_length=8192)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Full name must be at least 2 characters.")
         return cleaned
 
 
